@@ -23,7 +23,7 @@
     {
       "name": "project-memory",
       "source": "./plugins/project-memory",
-      "description": "Short, ID-numbered decisions, status and backlog kept in .u13/memory so any session can continue where the last one stopped.",
+      "description": "Short, ID-numbered decisions, status, backlog and serious lessons kept in .u13/memory so any session can continue where the last one stopped.",
       "category": "workflow",
       "tags": ["memory", "decisions", "status"]
     },

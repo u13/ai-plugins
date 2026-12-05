@@ -6,7 +6,7 @@ Four independent plugins for [Claude Code](https://code.claude.com). Install any
 |---|---|---|
 | [`idea-refiner`](plugins/idea-refiner/README.md) | a rough idea questioned and sharpened until nothing important is unclear, ending in a written brief | `.u13/brief/*` |
 | [`review-loop`](plugins/review-loop/README.md) | every non-trivial change checked before and after it is made, with the depth chosen automatically | none |
-| [`project-memory`](plugins/project-memory/README.md) | a short log of decisions, status and backlog so a new session can continue where the last one stopped | `.u13/memory/*` |
+| [`project-memory`](plugins/project-memory/README.md) | a short log of decisions, status, backlog and serious lessons so a new session can continue where the last one stopped | `.u13/memory/*` |
 | [`task-planner`](plugins/task-planner/README.md) | a big or unclear task clarified and split into subtasks, with decisions made by you or by a separate agent | `.u13/plans/*` |
 
 ## Install
@@ -127,15 +127,15 @@ Say "quick" or "full review" in your prompt to override the level.
 
 ## project-memory
 
-**What it does.** Keeps the project's working state in short, ID-numbered lines: decisions (`D-142`), backlog items (`B-07`), milestones (`M-12`) and the current status. A new session reads these instead of you re-explaining the project.
+**What it does.** Keeps the project's working state in short, ID-numbered lines: decisions (`D-142`), backlog items (`B-07`), milestones (`M-12`), serious lessons (`L-07`) and the current status. A new session reads these instead of you re-explaining the project.
 
 **Use it for:** projects that last longer than one session.
 
-**How to use.** There is nothing to set up. The `memory-update` skill creates `.u13/memory/` itself the first time it has something to write, then adds entries when something happens: a decision is made, a task is finished, a finding is deferred. You can also ask for it ("log this decision") or run `/project-memory:memory-update`.
+**How to use.** There is nothing to set up. The `memory-update` skill creates `.u13/memory/` itself the first time it has something to write, then adds entries when something happens: a decision is made, a task is finished, a finding is deferred, a hard-won lesson is learned (only a few, by a strict rule). You can also ask for it ("log this decision") or run `/project-memory:memory-update`.
 
 Optional: if the project already has a decision log, `docs/memory/` or ADRs, run `/project-memory:memory-init` to migrate them into the short format (copies only; your originals stay untouched).
 
-**Creates** (in `.u13/memory/`): `STATUS.md`, `DECISIONS.md`, `DECISIONS.archive.md`, `BACKLOG.md`, `HISTORY.md`, and `decisions/D-<n>.md` only when a decision needs a longer explanation. **Edits:** only these files, never your product docs.
+**Creates** (in `.u13/memory/`): `STATUS.md`, `DECISIONS.md`, `DECISIONS.archive.md`, `BACKLOG.md`, `HISTORY.md`, `LESSONS.md`, `decisions/D-<n>.md` only when a decision needs a longer explanation, and `lessons/<date>-<topic>.md` only for costly lessons. **Edits:** only these files, never your product docs.
 
 Example entry: `D-142 | 2026-10-27 | auth | Use hosted auth. Why: free tier is enough.`
 
@@ -180,6 +180,8 @@ Each plugin works alone. If more than one is installed, extra behaviour switches
     BACKLOG.md          deferred items with priority P0 to P2
     HISTORY.md          finished milestones, one line each (read only on demand)
     decisions/          long explanations, only when needed
+    LESSONS.md          serious lessons, one line each (about 60 lines)
+    lessons/            the story behind a costly lesson, only when needed
   brief/           idea-refiner
     <date>-<slug>.md    one confirmed brief per idea
   plans/           task-planner

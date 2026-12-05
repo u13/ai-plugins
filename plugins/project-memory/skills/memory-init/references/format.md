@@ -65,6 +65,43 @@ B-08 | P2 | ui | Empty state on results page | source: code-reviewer NIT
 
 Priorities: `P0` blocks release, `P1` next up, `P2` someday. Remove a line when done and, if worth remembering, add a milestone line in HISTORY.md.
 
+## LESSONS.md (serious lessons only)
+
+```
+# Lessons
+<!-- L-<n> | date | area | When: situation. Do: what to do. Seen: <n> [verified] [reason] -> lessons/<file>.md (optional) -->
+
+## plugins
+L-07 | 2026-11-16 | plugins | When: a frontmatter value contains ": ". Do: quote the value. Seen: 1 [verified] [silent] -> lessons/2026-11-16-yaml-colon.md
+```
+
+- `[reason]` is one of `[cost]`, `[silent]`, `[risk]`, `[repeat]`. The gate for writing a lesson is in `lessons.md` (memory-update skill).
+- `LESSONS.archive.md` has the same line format; archived lines end with `[obsolete: reason]` or `[merged into L-<n>]`. Both files are created only when needed.
+
+## lessons/<date>-<topic>.md (optional detail)
+
+Only for lessons that were costly or risky. Date is `YYYY-MM-DD`, topic is lowercase ASCII letters, digits and hyphens. At most about 30 lines.
+
+```
+# <Short title>
+Lesson: L-<n>   Date: <date>   Applies to: <tool or version, or "any">
+
+## Problem
+<symptom and context>
+
+## Cause
+<what it was and how it was confirmed>
+
+## Fix
+<what worked; what did not>
+
+## Conclusion
+When: <situation>. Do: <rule>. Avoid: <what not to do>.
+
+## Evidence
+<error text, commit, decision IDs>
+```
+
 ## IDs
-- `D-` decisions, `B-` backlog, `M-` milestones, `T-` tasks (plans).
+- `D-` decisions, `B-` backlog, `M-` milestones, `L-` lessons, `T-` tasks (plans).
 - Zero-pad to 3 digits (`D-007`) once an ID passes 99.
