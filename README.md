@@ -56,7 +56,7 @@ Add the marketplace once.
 claude plugin marketplace add u13/ai-plugins
 ```
 
-Run the install command for each plugin you want.
+Run the install command for each plugin you want. The automatic checks in `project-memory` require Node.js 20 or newer.
 
 ```bash
 # Keep project context and review changes
@@ -177,7 +177,7 @@ The plugins create notes as you work. Installing them alone creates no project f
 | `.u13/memory/` | When progress or blockers change, you settle a decision, defer work or learn a costly lesson | Current status, active decisions, backlog, milestones and lessons. The [memory guide](plugins/project-memory/README.md#what-gets-recorded) shows examples. |
 | `.u13/config.md` | When you set project preferences or Claude Code saves your choice of decision model | Optional settings for this project. |
 
-`review-loop` reports in the conversation. It can edit the files you ask it to change. With the other plugins installed, the plan and project memory also reflect the outcome.
+`review-loop` reports in the conversation. The finisher sends decisions and deferred work to the main assistant, which updates project memory once. [Automatic memory checks](plugins/project-memory/README.md#check-project-memory) flag duplicate IDs, overwritten decisions and notes that are getting too long.
 
 Review `.u13/` before sharing it with your team. Keep credentials and sensitive client information out of project notes.
 
@@ -193,6 +193,7 @@ Ask in plain language or use the full skill name below followed by your request.
 | Check a plan without implementing it | `$review-loop:preflight` | `/review-loop:preflight` |
 | Review and fix an existing change | `$review-loop:review` | `/review-loop:review` |
 | Record a decision or milestone | `$project-memory:memory-update` | `/project-memory:memory-update` |
+| Check memory without editing it | `$project-memory:memory-lint` | `/project-memory:memory-lint` |
 | Initialize memory or import notes | `$project-memory:memory-init` | `/project-memory:memory-init` |
 
 ## Project settings

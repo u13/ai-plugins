@@ -1,6 +1,6 @@
 {
   "name": "review-loop",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Automatically checks each change against your request. Small edits get a quick check. Riskier changes get independent reviews and verified fixes.",
   "author": {
     "name": "u13",

@@ -11,7 +11,7 @@
 
 Install once. Each project keeps its own history in `.u13/memory/`. You can start in Claude Code, close the session and resume in Codex using the same files.
 
-[Install](#install) · [Try a restart](#try-a-session-restart) · [What gets recorded](#what-gets-recorded) · [Import notes](#import-existing-notes)
+[Install](#install) · [Try a restart](#try-a-session-restart) · [What gets recorded](#what-gets-recorded) · [Check memory](#check-project-memory) · [Import notes](#import-existing-notes)
 
 ## Install
 
@@ -23,16 +23,16 @@ You can use this plugin on its own. Run the commands for your client.
 npx github:u13/ai-plugins install codex project-memory
 ```
 
-Start a new Codex session. Review and trust the `project-memory` hook when prompted or open `/hooks`. Codex skips automatic memory until you trust the hook. Check it again if an update prompts you.
+Start a new Codex session in the project root. Review and trust all three `project-memory` hooks when prompted or open `/hooks`. They load your memory instructions and check edits. Codex skips untrusted hooks. Review them again if an update prompts you.
 
-**Claude Code** · Add the marketplace once, then install the plugin.
+**Claude Code** · The memory checker requires Node.js 20 or newer. Add the marketplace once, then install the plugin.
 
 ```bash
 claude plugin marketplace add u13/ai-plugins
 claude plugin install project-memory@u13
 ```
 
-Start a new Claude Code session with the plugin enabled. [Installation options and updates](../../README.md#install)
+Start a new Claude Code session in the project root with the plugin enabled. [Installation options and updates](../../README.md#install)
 
 ## Try a session restart
 
@@ -76,6 +76,22 @@ The skill saves short notes when something affects future work. It skips ordinar
 | You verify the cause of a costly, risky or recurring problem | `LESSONS.md` | When to watch for it and what to do next time. |
 
 Longer explanations go in `decisions/` or `lessons/` when needed. That keeps the current status short even on a project you’ve worked on for years.
+
+## Check project memory
+
+Suppose you decide to let freelancers send reminders from the app. **D-014 still explains why the original editor only created drafts.** The assistant records the new decision under a fresh ID and moves D-014 to the archive with a link to its replacement.
+
+The main assistant collects decisions and deferred work from other agents and writes the notes. When the assistant edits memory, the checker flags problems so they can be corrected while the work is still fresh.
+
+| What the checker finds | What to do |
+|---|---|
+| An ID appears twice, a decision was rewritten or removed, or an entry has invalid fields | Restore the original decision, give a replacement its own ID or correct the entry format. |
+| A detail link is broken or an entry exceeds 300 characters | Repair the link or move the explanation into a detail file. |
+| Status exceeds 80 lines, active decisions exceed 150 or lessons exceed 60 | Ask the assistant to compact the notes while keeping the history intact. |
+
+To check existing notes after a manual edit or a merge, run **`$project-memory:memory-lint`** in Codex or **`/project-memory:memory-lint`** in Claude Code. The check reports issues without changing your notes.
+
+Automatic checks compare memory before and after supported edits, even without Git. They temporarily store IDs and fingerprints in local plugin data. The manual check compares decisions with the latest Git commit when available. Without an earlier version, it can check the current files but cannot reconstruct past edits.
 
 ## Save a specific stopping point
 

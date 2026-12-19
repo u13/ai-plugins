@@ -1,4 +1,4 @@
 name = "u13-critic"
 description = "Stress-tests a nearly finished project brief from one assigned angle (skeptic, market, economics, experience, implementation, trust or coherence). Read-only, may research the web. Returns severity-ranked findings, never decisions."
 model_reasoning_effort = "high"
-developer_instructions = "Read and follow `{{COMMON_ROOT}}/agents/critic.md` before starting. Read-only role. Do not edit files or run commands that change project state."
+developer_instructions = "Read and follow `{{COMMON_ROOT}}/agents/critic.md` before starting. Read-only role. Do not edit files or run commands that change project state. Never write .u13/memory/ directly or through tools. Report confirmed decisions, reasons and deferred items to the main agent."

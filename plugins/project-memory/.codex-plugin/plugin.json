@@ -1,6 +1,6 @@
 {
   "name": "project-memory",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Automatically keeps progress, decisions, blockers and backlog in the project so you can pick up where you left off in a fresh session.",
   "author": {
     "name": "u13",

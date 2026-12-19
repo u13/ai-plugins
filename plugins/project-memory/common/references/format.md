@@ -1,6 +1,6 @@
 # Memory file formats
 
-All files are plain Markdown. One entry per line. Fields are separated by ` | `.
+All files are plain Markdown. One entry per line. Fields are separated by ` | `. Aim for at most 300 characters per entry. Use YYYY-MM-DD or `unknown` for an undated imported decision. Examples illustrate the format and must never be copied as project data.
 
 ## DECISIONS.md (active decisions only)
 
@@ -16,7 +16,7 @@ D-150 | 2026-10-28 | payments | Switch payment provider. Supersedes: D-12. [dele
 D-143 | 2026-10-27 | plans | Free plan: 50 generations per month.
 ```
 
-- A decision can be as short as a few words.
+- A decision can be as short as a few words. Preserve the original line and ID when archiving. A changed decision gets a new ID and a `Supersedes:` reference.
 - Group lines under `## area` headers once the file is long.
 - A long explanation lives in `decisions/D-<n>.md`; the line ends with `-> decisions/D-<n>.md`.
 

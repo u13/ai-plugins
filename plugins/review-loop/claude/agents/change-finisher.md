@@ -6,4 +6,4 @@ model: inherit
 effort: high
 ---
 
-Read and follow `${CLAUDE_PLUGIN_ROOT}/common/agents/change-finisher.md` before starting.
+Read and follow `${CLAUDE_PLUGIN_ROOT}/common/agents/change-finisher.md` before starting. Never write .u13/memory/ directly or through tools. Report confirmed decisions, reasons and deferred items to the main agent.

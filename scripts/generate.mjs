@@ -31,9 +31,15 @@ for (const name of plugins) {
       const command = 'cat "' + root + '/common/activation.md"'
       manifest.hooks = './' + platform + '/hooks.json'
       const hook = { type: 'command', command, statusMessage: 'Loading ' + name + ' instructions' }
-      emit(dir + '/' + platform + '/hooks.json', {
-        hooks: { UserPromptSubmit: [{ hooks: [hook] }] },
-      })
+      const hooks = { UserPromptSubmit: [{ hooks: [hook] }] }
+      if (name === 'project-memory') {
+        const data = platform === 'claude' ? '${CLAUDE_PLUGIN_DATA}' : '${PLUGIN_DATA}'
+        const matcher = platform === 'claude' ? '^(Write|Edit|MultiEdit|Bash|PowerShell)$' : '^(apply_patch|Bash)$'
+        const command = 'node "' + root + '/common/check.mjs" --hook "' + data + '"'
+        for (const stage of ['PreToolUse', 'PostToolUse'])
+          hooks[stage] = [{ matcher, hooks: [{ type: 'command', command, statusMessage: 'Checking project memory' }] }]
+      }
+      emit(dir + '/' + platform + '/hooks.json', { hooks })
     }
     emit(dir + '/.' + platform + '-plugin/plugin.json', manifest)
   }
@@ -41,8 +47,9 @@ for (const name of plugins) {
   marketplaces.codex.push({ name, source: { source: 'local', path: dir }, category: 'Productivity' })
 
   for (const [role, text] of Object.entries(agents)) {
-    emit(dir + '/claude/agents/' + role + '.md', claude.agent(role, text))
-    emit(dir + '/codex/agents/' + role + '.toml', codex.agent(role, text))
+    const memoryRule = 'Never write .u13/memory/ directly or through tools. Report confirmed decisions, reasons and deferred items to the main agent.'
+    emit(dir + '/claude/agents/' + role + '.md', claude.agent(role, text, memoryRule))
+    emit(dir + '/codex/agents/' + role + '.toml', codex.agent(role, text, memoryRule))
   }
   for (const [skill, text] of Object.entries(skills)) {
     const path = '/skills/' + skill + '/SKILL.md'

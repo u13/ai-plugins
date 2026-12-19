@@ -5,7 +5,7 @@ const tools = {
   'change-finisher': 'Read, Write, Edit, Bash, Grep, Glob',
 }
 
-export function agent(role, description) {
+export function agent(role, description, memoryRule) {
   return `---
 name: ${role}
 description: ${JSON.stringify(description)}
@@ -14,7 +14,7 @@ model: inherit
 effort: high
 ---
 
-Read and follow \`\${CLAUDE_PLUGIN_ROOT}/common/agents/${role}.md\` before starting.
+Read and follow \`\${CLAUDE_PLUGIN_ROOT}/common/agents/${role}.md\` before starting. ${memoryRule}
 `
 }
 
@@ -35,5 +35,6 @@ export function skill(plugin, name, description) {
   if (plugin === 'task-planner')
     lines.push('For delegated decisions, read `${CLAUDE_PLUGIN_ROOT}/claude/decider-model.md` and start task-planner:decider with fresh context.')
   if (name === 'preflight' || name === 'review') lines.push('\nRequest: $ARGUMENTS')
+  if (name === 'memory-lint') lines.push('Check command: `node "${CLAUDE_PLUGIN_ROOT}/common/check.mjs"`')
   return lines.filter(Boolean).join('\n') + '\n'
 }

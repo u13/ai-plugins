@@ -43,6 +43,7 @@ test('native entry points resolve one shared implementation', () => {
       for (const role of Object.keys(agents)) {
         const agent = read(join(agentDir, role + ext))
         assert.ok(agent.includes('/agents/' + role + '.md'))
+        assert.match(agent, /Never write \.u13\/memory\//)
         if (platform === 'claude') assert.equal(readlinkSync(join(dir, 'agents')), 'claude/agents')
       }
       for (const name of Object.keys(skills)) {
@@ -132,18 +133,26 @@ test('Codex registers both automatic workflows, leaves trust to the user and rem
     const f = fixture(t)
     assert.match(f.cli('install', ...automatic), /\/hooks/)
     const hooks = await codexHooks(f)
-    assert.deepEqual(hooks.map(h => h.pluginId).sort(), automatic.map(name => name + '@u13'))
+    assert.deepEqual(hooks.map(h => h.pluginId + '/' + h.eventName).sort(), [
+      'project-memory@u13/postToolUse', 'project-memory@u13/preToolUse',
+      'project-memory@u13/userPromptSubmit', 'review-loop@u13/userPromptSubmit',
+    ])
     for (const hook of hooks) {
-      assert.equal(hook.eventName, 'userPromptSubmit')
       assert.equal(hook.enabled, true)
       assert.equal(hook.trustStatus, 'untrusted')
       const name = hook.pluginId.split('@')[0]
       const path = json(join(f.home, 'u13-plugins.json')).plugins[name].path
+      if (hook.eventName !== 'userPromptSubmit') {
+        assert.match(hook.command, /common\/check\.mjs" --hook "[^"]+project-memory-u13"/)
+        assert.ok(existsSync(join(path, 'common/check.mjs')))
+        assert.ok(new RegExp(hook.matcher).test('apply_patch'))
+        continue
+      }
       assert.equal(hook.command, 'cat "' + join(path, 'common/activation.md') + '"')
       assert.equal(f.run('sh', '-c', hook.command), read(join(f.root, 'plugins', name, 'common/activation.md')))
     }
     f.cli('uninstall', 'review-loop')
-    assert.deepEqual((await codexHooks(f)).map(h => h.pluginId), ['project-memory@u13'])
+    assert.deepEqual((await codexHooks(f)).map(h => h.pluginId), Array(3).fill('project-memory@u13'))
     f.cli('uninstall')
     assert.deepEqual(await codexHooks(f), [])
   })
@@ -232,7 +241,12 @@ test('Claude validates and installs all plugins, including shared files',
       const { skills, agents } = json(join(item.installPath, 'common/plugin.json'))
       const inventory = plugin('details', name + '@u13')
       if (automatic.includes(name)) {
-        assert.match(inventory, /Hooks \(1\)\s+UserPromptSubmit/)
+        if (name === 'project-memory') {
+          assert.match(inventory, /Hooks \(3\)/)
+          for (const event of ['UserPromptSubmit', 'PreToolUse', 'PostToolUse'])
+            assert.ok(inventory.includes(event))
+          assert.ok(existsSync(join(item.installPath, 'common/check.mjs')))
+        } else assert.match(inventory, /Hooks \(1\)\s+UserPromptSubmit/)
         assert.ok(read(join(item.installPath, 'common/activation.md')).length)
       }
       assert.ok(inventory.includes('Skills (' + Object.keys(skills).length + ')'), inventory)

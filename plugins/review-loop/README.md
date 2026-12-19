@@ -105,7 +105,7 @@ The defaults work without configuration. For projects with specific requirements
 
 ## Check tomorrow’s work against today’s decisions
 
-With [project-memory](../project-memory/README.md), a decision like **D-014 · Drafts only** stays available across sessions. A later review can check the code against it, update progress and save deferred findings to the backlog.
+With [project-memory](../project-memory/README.md), a decision like **D-014 · Drafts only** stays available across sessions. A later review can check the code against it. The finisher reports the decisions it followed and any deferred work. The main assistant saves progress and backlog items once, even after several rounds of fixes.
 
 With [task-planner](../task-planner/README.md), each step arrives with its own acceptance checklist. Try “Review the invoice plan before we start. Flag any step that could contact a client.”
 

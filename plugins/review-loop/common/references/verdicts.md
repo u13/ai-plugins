@@ -22,4 +22,4 @@
 ## Hand-off rules
 - Always pass: the intent, the user's earlier answers, the acceptance checklist if one exists, the change manifest, the report language.
 - Agents report; they do not coordinate. You decide the next step.
-- Agents never edit product docs or `.u13/memory/*`. You (or the `memory-update` skill) do.
+- Subagents never edit product docs or `.u13/memory/*`. Collect their confirmed decisions, reasons and deferrals. Only the main agent writes memory, after loading `project-memory:memory-update`. If unavailable, report the handoff in chat. Respect read-only requests and opt-outs.

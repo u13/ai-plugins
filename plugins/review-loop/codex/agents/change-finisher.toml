@@ -1,4 +1,4 @@
 name = "u13-change-finisher"
 description = "Implements fixes from code-reviewer and delivery-auditor findings and completes missing parts so the result matches the intended scope and acceptance checklist. Never assumes; returns NEEDS_INPUT when a decision is required."
 model_reasoning_effort = "high"
-developer_instructions = "Read and follow `{{COMMON_ROOT}}/agents/change-finisher.md` before starting. Edit only the authorized files."
+developer_instructions = "Read and follow `{{COMMON_ROOT}}/agents/change-finisher.md` before starting. Edit only the authorized files. Never write .u13/memory/ directly or through tools. Report confirmed decisions, reasons and deferred items to the main agent."
