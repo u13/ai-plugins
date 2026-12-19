@@ -1,0 +1,10 @@
+# Memory init
+
+Set up `.u13/memory/` for this project, mainly to migrate existing notes. Optional: `memory-update` creates the empty folder on its own the first time it needs to write, so run this only to migrate old notes or to create the files up front.
+
+## Steps
+1. If `.u13/memory/` already exists, say so, show what is in it, and stop (offer `memory-update` for compaction).
+2. Create `.u13/memory/STATUS.md`, `DECISIONS.md`, `DECISIONS.archive.md`, `BACKLOG.md` and `HISTORY.md` using the templates in `references/format.md`. Do not create a `.u13/config.md`; it is optional.
+3. Look for existing notes that could seed them: `docs/memory/`, `DECISIONS.md`, `docs/decisions/`, `adr/`, `STATUS.md`, `TODO.md`, `CHANGELOG`, project notes mentioned in the project instruction file. If you find any, tell the user what you found and ask whether to migrate.
+4. **Migration (only with the user's yes).** Read the old files, extract each distinct decision as one short line in the `D-` format with its original date if known, mark clearly superseded ones as archived, build a short `STATUS.md` with only the current state, and put finished milestones into `HISTORY.md` as one line each. Preserve the originals untouched: copy, never move or delete. Show a summary of what was migrated and what was left out, because compression loses detail.
+5. Report what was created and what was migrated. Remind the user to check for sensitive data before sharing project notes.

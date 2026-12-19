@@ -1,0 +1,40 @@
+{
+  "name": "u13",
+  "interface": {
+    "displayName": "u13"
+  },
+  "plugins": [
+    {
+      "name": "idea-refiner",
+      "source": {
+        "source": "local",
+        "path": "./plugins/idea-refiner"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "project-memory",
+      "source": {
+        "source": "local",
+        "path": "./plugins/project-memory"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "review-loop",
+      "source": {
+        "source": "local",
+        "path": "./plugins/review-loop"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "task-planner",
+      "source": {
+        "source": "local",
+        "path": "./plugins/task-planner"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

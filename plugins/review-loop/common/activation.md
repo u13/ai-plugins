@@ -1,0 +1,2 @@
+Main conversation only. Before each requested project change, even a small follow-up, automatically use the review-loop:change-workflow skill. Choose the depth before editing and verify the actual change before finishing. Run once per change or planner step. Continue an active loop through fixes. Skip internal memory, brief and plan updates.
+For a review of existing work use review-loop:review. For a plan check alone use review-loop:preflight. Respect explicit opt-outs and read-only requests. Questions and planning alone never authorize implementation.

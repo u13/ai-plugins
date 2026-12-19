@@ -1,0 +1,21 @@
+{
+  "description": "Automatically checks each change against your request. Small edits get a quick check. Riskier changes get independent reviews and verified fixes.",
+  "keywords": [
+    "review",
+    "workflow",
+    "quality",
+    "subagents"
+  ],
+  "version": "0.2.0",
+  "skills": {
+    "change-workflow": "Start before each requested edit to code, tests, configuration or docs, including follow-ups. Choose review depth by risk, implement, verify and report.",
+    "preflight": "Pre-implementation review of a planned change (plan file, prompt or description)",
+    "review": "Post-implementation review loop - code review and completeness review, then finish until approved"
+  },
+  "agents": {
+    "change-finisher": "Implements fixes from code-reviewer and delivery-auditor findings and completes missing parts so the result matches the intended scope and acceptance checklist. Never assumes; returns NEEDS_INPUT when a decision is required.",
+    "code-reviewer": "Reviews an implemented change for correctness, security, performance, data and migration safety, error handling, types, tests and consistency with project conventions. Read-only; runs the project's own checks. Returns severity-ranked findings and APPROVE, FIXES_NEEDED or NEEDS_INPUT.",
+    "delivery-auditor": "Verifies that everything intended was actually delivered, item by item against the plan or acceptance checklist, using the real repo state, and (when the project's purpose is documented) reviews product and business fit. Read-only; proposes doc updates but never edits docs. Returns COMPLETE, INCOMPLETE or NEEDS_INPUT.",
+    "preflight-reviewer": "Reviews a planned change BEFORE anything is implemented. Checks that the plan is complete, consistent with project instructions and recorded decisions, and names consequences, trade-offs and alternatives. Read-only. Returns GO, NEEDS_INPUT or STOP plus an acceptance checklist."
+  }
+}

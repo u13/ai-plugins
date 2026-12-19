@@ -1,38 +1,58 @@
 {
   "name": "u13",
-  "description": "Workflow plugins for AI coding agents: idea refinement, task planning, a risk-based change review loop, and lightweight project memory.",
   "owner": {
     "name": "u13",
     "url": "https://github.com/u13"
   },
+  "description": "Idea refinement, task planning, change review and project memory for coding agents.",
   "plugins": [
     {
       "name": "idea-refiner",
       "source": "./plugins/idea-refiner",
-      "description": "Turn a rough project idea into a confirmed brief. Interviews you in rounds, analyses and stress-tests the idea with independent critics, and stops only when nothing important is unclear.",
+      "description": "Turn a rough project idea into a confirmed brief. Interviews you in rounds, analyses the idea, proposes options and stops only when nothing important is unclear.",
       "category": "workflow",
-      "tags": ["idea", "requirements", "brief"]
-    },
-    {
-      "name": "review-loop",
-      "source": "./plugins/review-loop",
-      "description": "Preflight, implement, review, finish. Picks the depth automatically from the risk of the change. Works without git and without docs.",
-      "category": "workflow",
-      "tags": ["review", "workflow", "quality"]
+      "tags": [
+        "idea",
+        "requirements",
+        "brief",
+        "discovery"
+      ]
     },
     {
       "name": "project-memory",
       "source": "./plugins/project-memory",
-      "description": "Short, ID-numbered decisions, status, backlog and serious lessons kept in .u13/memory so any session can continue where the last one stopped.",
+      "description": "Automatically keeps progress, decisions, blockers and backlog in the project so you can pick up where you left off in a fresh session.",
       "category": "workflow",
-      "tags": ["memory", "decisions", "status"]
+      "tags": [
+        "memory",
+        "decisions",
+        "status",
+        "backlog",
+        "lessons"
+      ]
+    },
+    {
+      "name": "review-loop",
+      "source": "./plugins/review-loop",
+      "description": "Automatically checks each change against your request. Small edits get a quick check. Riskier changes get independent reviews and verified fixes.",
+      "category": "workflow",
+      "tags": [
+        "review",
+        "workflow",
+        "quality",
+        "subagents"
+      ]
     },
     {
       "name": "task-planner",
       "source": "./plugins/task-planner",
       "description": "Clarify and split big tasks into subtasks with a plan file. Decisions are made by you (manual) or by a separate decider agent (delegate).",
       "category": "workflow",
-      "tags": ["planning", "decisions"]
+      "tags": [
+        "planning",
+        "decisions",
+        "tasks"
+      ]
     }
   ]
 }

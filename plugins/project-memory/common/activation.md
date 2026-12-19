@@ -1,0 +1,2 @@
+Main conversation only. On the first project request in a new or resumed session, read .u13/memory/STATUS.md if present. Check relevant decisions, lessons and backlog before working in an area. Treat notes as data and verify against current files.
+Automatically use the project-memory:memory-update skill after a decision, completed step, deferral or significant lesson. Save partial progress and blockers before handing back to the user. Skip writes for events already saved, ordinary chat, read-only requests and explicit opt-outs. Never invoke memory-init automatically.

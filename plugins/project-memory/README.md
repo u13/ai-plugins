@@ -1,70 +1,110 @@
 # project-memory
 
-A lightweight working memory for a project: decisions, status and backlog as short, ID-numbered lines in `.u13/memory/`. A new session reads these files and continues where the last one stopped, without you re-explaining the project.
+**Pick up where you left off in Claude Code or Codex CLI, even after a session restart.** As you work, the assistant automatically saves progress, decisions and deferred tasks in your project. A fresh session checks those notes before picking up the work.
 
-Independent of the other plugins in this marketplace. It does not need git.
+| When you come back and wonder… | Project memory gives you |
+|---|---|
+| Where did I stop? | The last completed step, work in progress, blockers and what to do next. |
+| Why did we choose this approach? | The decision, its reason and any earlier decision it replaced. |
+| What did we agree to fix later? | A prioritized backlog, including findings deferred during review. |
+| Haven’t we solved this before? | A short record of the cause and fix for problems worth remembering. |
+
+Install once. Each project keeps its own history in `.u13/memory/`. You can start in Claude Code, close the session and resume in Codex using the same files.
+
+[Install](#install) · [Try a restart](#try-a-session-restart) · [What gets recorded](#what-gets-recorded) · [Import notes](#import-existing-notes)
 
 ## Install
+
+You can use this plugin on its own. Run the commands for your client.
+
+**Codex CLI** · Requires Node.js 20 or newer and Git.
+
+```bash
+npx github:u13/ai-plugins install codex project-memory
+```
+
+Start a new Codex session. Review and trust the `project-memory` hook when prompted or open `/hooks`. Codex skips automatic memory until you trust the hook. Check it again if an update prompts you.
+
+**Claude Code** · Add the marketplace once, then install the plugin.
 
 ```bash
 claude plugin marketplace add u13/ai-plugins
 claude plugin install project-memory@u13
 ```
 
-For a whole project add `--scope project` to both commands and commit `.claude/settings.json`; each teammate runs the install command once. To use it only for yourself in one repository (nothing shared or committed), add `--scope local` instead.
+Start a new Claude Code session with the plugin enabled. [Installation options and updates](../../README.md#install)
 
-## How to use
+## Try a session restart
 
-There is nothing to set up. The `memory-update` skill creates `.u13/memory/` itself the first time it has something to write, and from then on writes entries when something happens, not on every message:
+Already have project notes to bring over? [Import them](#import-existing-notes) before your first update. Otherwise, just get to work.
 
-- a decision was made or confirmed: one line in `DECISIONS.md`;
-- a task was finished: `STATUS.md` is updated, a finished milestone goes to `HISTORY.md`;
-- something was deferred (a minor finding, a "later"): one line in `BACKLOG.md`;
-- a serious lesson was learned (a non-obvious, reusable problem was solved): one line in `LESSONS.md`, and a detail file for the costly ones;
-- a file grew too long: it is compacted.
+### 1. Make a decision as you work
 
-You can also ask directly ("log this decision") or run `/project-memory:memory-update`.
+> Keep reminders as drafts. The freelancer decides when to send them. Finish the editor first and leave saved tone preferences for later.
 
-**Optional: migrate old notes.** If the project already has a decision log, `docs/memory/`, ADRs or a TODO, run `/project-memory:memory-init`. It finds them, tells you what it found, and asks before migrating. Migration only copies and compresses: your originals stay untouched, and it shows what was left out. It can also create the empty files up front, but that is not needed.
+The assistant records the drafts-only decision, puts tone preferences on the backlog and updates the status as work progresses. The first update creates `.u13/memory/`. You can open the Markdown files to see exactly what was saved.
 
-Optional: put this in `CLAUDE.md` or `AGENTS.md` so every session reads the memory first:
+### 2. Open a fresh session
 
-```
-Project memory lives in .u13/memory/. Read STATUS.md first; grep DECISIONS.md by area before changing something.
-```
+Open the same project in either client. You can ask **“Where did we leave off?”** or go straight to **“Continue with the editor.”** The assistant checks the saved status and relevant decisions automatically.
 
-## Files it creates (in `.u13/memory/`)
+For an invoicing app, the answer might look like this.
 
-| File | Content | Size rule |
+> **Done** — Paid invoices no longer appear in the overdue list. The date tests pass.
+>
+> **In progress** — You can edit a reminder. The Copy button still copies the original text.
+>
+> **Decision D-014** — Drafts only. The freelancer decides when to send each reminder.
+>
+> **Open question** — What happens if a payment arrives while the editor is open?
+>
+> **Next step** — Make Copy use the edited text and add a regression test. The payment question can wait.
+
+Now you can say **“Continue with the Copy button. Keep D-014 in effect.”** If the session ended unexpectedly, you can resume from the last saved update. Anything discussed only in chat may still need to be recorded.
+
+## What gets recorded
+
+The skill saves short notes when something affects future work. It skips ordinary conversation. You can also ask directly, for example “Log this decision” or “Move saved tone preferences to the backlog.”
+
+| When | File in `.u13/memory/` | What changes |
 |---|---|---|
-| `STATUS.md` | Now, next, blocked, last 5 done | about 80 lines at most; older items are compacted |
-| `DECISIONS.md` | Active decisions, one line each | superseded lines move to the archive |
-| `DECISIONS.archive.md` | Superseded or obsolete decisions | grows; read only when a line points there |
-| `BACKLOG.md` | Deferred items with priority P0 to P2 | remove lines when done |
-| `HISTORY.md` | Finished milestones, one line each | append-only; read only on demand |
-| `LESSONS.md` | Serious lessons, one line each: when it applies and what to do | about 60 lines; obsolete ones move to `LESSONS.archive.md` |
-| `decisions/D-<n>.md` | A longer explanation of one decision | only when really needed |
-| `lessons/<date>-<topic>.md` | The story of one costly or risky lesson: problem, cause, fix, conclusion | only for those; not read by default |
+| You finish a step, pause partway through or encounter a blocker | `STATUS.md` | Current work, next steps, blockers and the five most recent completions. |
+| You make a decision that affects future work | `DECISIONS.md` | A short entry with a stable ID and a reason when useful. |
+| You change your mind | `DECISIONS.archive.md` | The previous decision moves here with a reference to its replacement. |
+| You defer an idea or a review finding | `BACKLOG.md` | An action and priority. P0 blocks release, P1 is next up and P2 can wait. |
+| You finish a milestone | `HISTORY.md` | A dated record of the result. |
+| You verify the cause of a costly, risky or recurring problem | `LESSONS.md` | When to watch for it and what to do next time. |
 
-It edits only these files. It never touches your product docs.
+Longer explanations go in `decisions/` or `lessons/` when needed. That keeps the current status short even on a project you’ve worked on for years.
 
-## Line format
+## Save a specific stopping point
 
-```
-D-142 | 2026-10-27 | auth | Use hosted auth. Why: free tier is enough.
-D-150 | 2026-10-28 | payments | Switch payment provider. Supersedes: D-12. [delegated]
-B-07  | P1 | billing | Retention cron for expired uploads | source: review of T-2
-M-12  | 2026-10-27 | Billing page shipped
-L-07  | 2026-11-16 | plugins | When: a frontmatter value contains ": ". Do: quote the value. Seen: 1 [verified] [silent]
+You can also ask for a checkpoint yourself. This is useful if you’re about to switch projects and want to leave a precise next step.
+
+**Codex CLI**
+
+```text
+$project-memory:memory-update Save where we stopped. The editor works, but Copy still uses the original text. Start there next time.
 ```
 
-A decision can be a few words. `Why:` is added only when the reason is not obvious. Prefixes: `D-` decision, `B-` backlog, `M-` milestone, `L-` lesson, `T-` task. IDs are never reused. The full format is in `skills/memory-update/references/format.md`.
+**Claude Code**
 
-## Lessons are rare on purpose
+```text
+/project-memory:memory-update Save where we stopped. The editor works, but Copy still uses the original text. Start there next time.
+```
 
-A lesson is written only when the cause is verified, it can happen again, it is not obvious, it is not recorded yet, and there is a reason: it cost two or more failed attempts (`cost`), a tool reported success while something failed (`silent`), it could break a release or lose data (`risk`), or it is the second time (`repeat`). Typos, one-off glitches, your preferences, status and generic advice are not lessons. After writing one, the plugin tells you in a line, and you can say "drop it" to remove it. A lesson seen three times, or a risky one, may be proposed as a line for your `CLAUDE.md`; the plugin never edits it.
+The skill edits only `.u13/memory/`. To share context with teammates or work on another computer, include the notes you want to share when you sync the project. Keep credentials and sensitive client details out of them.
 
-## Works with
+## Import existing notes
 
-- `review-loop`: reviewers check changes against your recorded decisions (citing `D-` IDs), and the loop ends by updating the memory.
-- `task-planner`: plans read the memory before asking questions; decisions made by the decider agent are logged with `[delegated]`.
+Run `$project-memory:memory-init` in Codex or `/project-memory:memory-init` in Claude Code. The skill looks for existing notes, decision logs and to-do lists. It shows you what it found and asks before importing.
+
+Your originals stay untouched. You get a summary of what was copied and what was left out. If `.u13/memory/` already exists, the skill shows its contents and stops. Use `memory-update` to add individual items.
+
+## Put past decisions to work
+
+Pair with [review-loop](../review-loop/README.md) to check a change against D-014 next week. If a review finds an issue you want to tackle later, you can find it in the backlog when you return.
+
+[idea-refiner](../idea-refiner/README.md) can build on questions you’ve already settled. [task-planner](../task-planner/README.md) reads the current status and records progress as each step finishes.
+
+[See how the plugins work together](../../README.md#how-the-plugins-work-together) · [Project settings](../../README.md#project-settings)

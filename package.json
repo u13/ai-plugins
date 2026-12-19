@@ -1,0 +1,12 @@
+{
+  "name": "@u13/ai-plugins",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "bin": { "ai-plugins": "scripts/cli.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "test": "node scripts/generate.mjs --check && node --test tests/*.test.mjs"
+  }
+}

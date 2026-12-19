@@ -1,10 +1,21 @@
 {
   "name": "project-memory",
-  "version": "0.2.0",
-  "description": "Short, ID-numbered decisions, status, backlog and serious lessons kept in .u13/memory so any session can continue where the last one stopped.",
-  "author": { "name": "u13", "url": "https://github.com/u13" },
+  "version": "0.3.0",
+  "description": "Automatically keeps progress, decisions, blockers and backlog in the project so you can pick up where you left off in a fresh session.",
+  "author": {
+    "name": "u13",
+    "url": "https://github.com/u13"
+  },
   "homepage": "https://github.com/u13/ai-plugins",
   "repository": "https://github.com/u13/ai-plugins",
   "license": "MIT",
-  "keywords": ["memory", "decisions", "status", "backlog", "lessons"]
+  "keywords": [
+    "memory",
+    "decisions",
+    "status",
+    "backlog",
+    "lessons"
+  ],
+  "skills": "./claude/skills/",
+  "hooks": "./claude/hooks.json"
 }

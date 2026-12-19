@@ -1,0 +1,17 @@
+{
+  "description": "Turn a rough project idea into a confirmed brief. Interviews you in rounds, analyses the idea, proposes options and stops only when nothing important is unclear.",
+  "keywords": [
+    "idea",
+    "requirements",
+    "brief",
+    "discovery"
+  ],
+  "version": "0.4.0",
+  "skills": {
+    "refine-idea": "Use when the user has a project, product, tool or feature-set idea that is not fully defined - \"I have an idea\", \"help me flesh this out\", \"let's refine this\", \"doprecyzujmy pomysł\". Interviews in rounds and analyses the idea until every important point is agreed, stress-tests the result with independent critics, then writes a brief that planning can start from. The idea comes from the user, so every point is decided by the user, and the AI only asks, analyses and proposes."
+  },
+  "agents": {
+    "challenger": "Analyses a project idea and challenges it (gaps, contradictions, risks, alternatives, ranked questions). Read-only; may research the web. Returns questions and findings, never assumptions and never decisions.",
+    "critic": "Stress-tests a nearly finished project brief from one assigned angle (skeptic, market, economics, experience, implementation, trust or coherence). Read-only, may research the web. Returns severity-ranked findings, never decisions."
+  }
+}

@@ -1,75 +1,107 @@
 # idea-refiner
 
-Turns a rough idea for a project into a brief that is clear enough to plan and build from. It analyses the idea, asks what is unclear in rounds, proposes options with a recommendation, and keeps going until you and the AI are on the same page. Then it writes the brief and points to the next step.
+**Turn a rough idea into a brief you’re ready to build from.** Use Claude Code or Codex CLI to explore alternatives, decide what belongs in the first release and spot expensive assumptions before writing code.
 
-Independent of the other plugins in this marketplace. It does not need git, docs or any setup.
+| If you’re wondering… | What you’ll work out |
+|---|---|
+| Who would actually use this? | The person, the problem and how they handle it today. |
+| Is there a simpler way? | What you could reuse, test manually or leave out altogether. |
+| Can we build it with what we have? | Time, budget, tools, outside services and the risks worth checking first. |
+| How do we know the first version works? | A clear scope and success criteria a teammate can verify. |
+
+You can start with one sentence. You’ll get a written brief you approve, and you can pause partway through and resume later.
+
+[Install](#install) · [Try an idea](#try-it-with-an-idea) · [Stress-test it](#stress-test-the-first-release) · [See a sample brief](#what-gets-saved)
 
 ## Install
+
+You can use this plugin on its own. Run the commands for your client.
+
+**Codex CLI** · Requires Node.js 20 or newer and Git.
+
+```bash
+npx github:u13/ai-plugins install codex idea-refiner
+```
+
+**Claude Code** · Add the marketplace once, then install the plugin.
 
 ```bash
 claude plugin marketplace add u13/ai-plugins
 claude plugin install idea-refiner@u13
 ```
 
-For a whole project add `--scope project` to both commands and commit `.claude/settings.json`; each teammate runs the install command once. To use it only for yourself in one repository (nothing shared or committed), add `--scope local` instead.
+Start a new session in your project. [Installation options and updates](../../README.md#install)
 
-## How to use
+## Try it with an idea
 
-Describe the idea in plain words ("I want to build an app that..."), or run the command:
+**Codex CLI**
 
+```text
+$idea-refiner:refine-idea I want small teams to invite coworkers into a shared workspace. We have two weeks for the first release. What should we build first?
 ```
-/refine-idea A tool that helps freelancers track unpaid invoices
+
+**Claude Code**
+
+```text
+/idea-refiner:refine-idea I want small teams to invite coworkers into a shared workspace. We have two weeks for the first release. What should we build first?
 ```
 
-What happens:
+If you have customer feedback, an existing product or a hard constraint, mention it. The skill reads available project context and saved decisions before asking questions.
 
-1. **Capture.** It says what it understood, what kind of thing it is, and what it is for (commercial, internal tool, hobby, open source). The purpose decides how deep the business questions go. It does not guess gaps.
-2. **Analysis.** A separate `challenger` agent (analysis only, it decides nothing) looks for gaps, contradictions, risks and simpler alternatives, and may search the web for existing solutions. It also looks at the idea like a business: demand and market, business model and costs, UX/UI and user psychology, and how to reach users.
-3. **Questions.** One batch per round, about 5 and never more than 7, most important first. Each has options and a recommendation, so answering "as recommended" is fine.
-4. **Brief.** Your answers go into a draft brief after every round, so an interrupted session can continue.
-5. **Ready check.** It tells you how far it is. When every area is agreed and there are no open questions or unconfirmed assumptions, it moves on. After round 3 it names what still blocks and lets you choose: keep going, park the rest with stated consequences, or stop.
-6. **Stress-test.** Runs automatically (say "skip stress-test" to skip it): independent critics review the brief, see below.
-7. **Final confirmation.** A one-screen summary. The brief is `ready` only after your yes.
-8. **Next step.** It saves the brief and tells you what to run next.
+## Work through a real choice
 
-"I don't know" is a valid answer: it offers a way to find out, or parks the item with its consequence. It never turns it into a silent assumption.
+“Invite coworkers” could mean a link anyone can forward, an invitation for a specific email address or automatic access for everyone at a company. The choice affects who gets in, how much work is involved and what could go wrong.
 
-## You decide, the AI proposes
+You’ll get a short summary of the idea, then a few questions at a time, usually about five. Each comes with options, trade-offs and a recommendation. For example, the first round might include this question.
 
-The idea has to come from you, so there is no autopilot mode. The AI asks, analyses and proposes; every point is yours to decide. Each question comes with its options and a recommendation, plus two extra choices:
+> **Who should be able to invite someone?**
+>
+> - **Workspace owners only.** A clear starting point for a two-week release if owners already manage access.
+> - **Owners and admins.** Useful when someone else handles onboarding.
+> - **Any member.** Easier to grow a team, but you’ll need to decide how to prevent unwanted invitations.
 
-- **Discuss**: talk it through first (short pros and cons) and then answer.
-- **You decide**: hand that one question to the AI. It decides, gives the reason, and marks the item `delegated`. Delegated items are listed separately in the final summary so you can overturn them.
+Answer in your own words, choose the recommendation or use one of these replies.
 
-For anything that defines the idea itself (what it is, for whom, the main promise), pricing, public naming and positioning, security, privacy and legal matters, hard-to-reverse choices, and credentials or paid services, "you decide" is not enough: the AI gives a recommendation and waits for your explicit yes. Everything the AI adds stays `proposed` until you confirm it.
+| Say | What happens |
+|---|---|
+| “Discuss” | Compare trade-offs before choosing. |
+| “You decide” | Delegate one routine choice. You can revisit it in the final summary. |
+| “I don’t know” | Find a way to test it or decide when to revisit it and what can wait. |
 
-## Stress-test
+You still confirm the core idea, audience, pricing, public messaging, security, privacy, legal matters, paid services and hard-to-reverse choices. In this example, **you approve who gets access**. If questions remain after three rounds, you can continue, set items aside or pause.
 
-When everything is agreed, a set of independent `critic` agents reviews the brief, each from one angle: **skeptic** (pre-mortem, riskiest assumptions and the cheapest real-world test), **market**, **economics**, **experience**, **implementation** (can it be built or run with the tools, people and budget you have; software or a physical business, and a list of the tools and resources needed), **trust** (legal and privacy flags, security, abuse) and **coherence** (contradictions inside the brief). Which ones run depends on the project's purpose.
+## Stress-test the first release
 
-Each finding has a severity. Blockers and majors come back to you as questions, in the usual rounds. Contradictions always come back to you. Minor notes are recorded in the brief and listed in the final summary. Then the stress-test runs again, only with the critics whose area changed, plus the coherence check, until a cycle finds no blocker or major. After the third cycle it asks whether to keep going. It costs more tokens than a plain interview; the point is to find surprises in the brief and not during implementation.
+Before final approval, independent reviewers check the draft for contradictions, missing decisions and simpler alternatives. If independent review is unavailable, the skill tells you it reviewed its own draft. What if the owner revokes an invitation after the recipient opens the link? What happens if the same person is invited twice?
 
-Limit: the critics are the same kind of model and cannot talk to real customers. "Ready" means well thought through, not validated; the skeptic names the cheapest real test.
+The review adapts to what you’re making.
 
-## Business view
+| Project | Questions worth checking |
+|---|---|
+| Commercial product | What evidence supports demand? How will you reach users? What does it cost to run? |
+| Internal tool | Which part of today’s process takes time? Who has to adopt the change? |
+| Open source | What do existing projects already solve? Who will maintain this one? |
+| Hobby or learning project | What can you finish with your time and tools? What do you want to learn? |
 
-For a commercial product it checks all four: **demand and market**, **business model and costs**, **experience** (UX/UI and user psychology) and **reaching users**. For an internal tool, a hobby project or open source, those areas shrink or are marked "not applicable" with a reason you have seen. Pricing and positioning stay your decisions.
+Important findings come back as questions. Smaller risks appear in the summary. Market claims include sources or an `unverified` label. For the invitation example, you could test the owner-only rule by asking a team who actually handles onboarding. If you want to go straight to final approval, say “skip stress-test.”
 
-Market claims are where an AI invents things most easily, so every claim about demand, competitors, prices or market size needs a source (URL and date) or is labelled `unverified`. Your own knowledge of the market comes first.
+## What gets saved
 
-## The brief
+After the first analysis, the skill creates `.u13/brief/<date>-<topic>.md` and updates it after each round. The brief includes the goal, scope, risks, decisions, services you’ll need and items you’ve set aside. Here’s a sample excerpt after you’ve chosen the invitation rules.
 
-`.u13/brief/<date>-<slug>.md`, with a "Start here" block for whoever plans next, then: problem, users, solution, scope (in, out, later), success criteria, constraints, external services and credentials, demand and market, business model and costs, experience, reaching users, alternatives, risks, the implementation tools and resources, decisions with their status, parked items, the stress-test log and a short log. Language: the one you use in the conversation, unless `language` is set in `.u13/config.md`. The agent runs with the model of your session and `effort: high`.
+| Part of the brief | Agreed scope |
+|---|---|
+| First release | An owner invites one coworker by email. The coworker signs in and joins that workspace. |
+| Out of scope | Public links and automatic access by company domain. |
+| Success criteria | Only the intended account can join. A revoked invitation grants no access. |
+| Revisit later | Consider bulk invites when a customer needs to onboard a whole department. |
 
-## Files
+The file stays a draft until you approve the final summary. The skill writes the brief in your conversation language unless you set `language` in [project settings](../../README.md#project-settings). It writes no code.
 
-**Creates:** `.u13/brief/<date>-<slug>.md` for each idea. Nothing else.
-**Reads:** `CLAUDE.md`, `AGENTS.md`, README, and, if present, `.u13/memory/*` and `.u13/config.md`.
-**Changes:** nothing else. It writes no code.
+## Resume or move into planning
 
-## Works with
+To continue later in either client, ask **“Resume the workspace invitation brief in `.u13/brief/`. Show me which choices still need my answer.”**
 
-- `task-planner`: at the end it suggests `/plan-task` with the brief path as the confirmed requirements, and offers to start it.
-- `project-memory`: decisions and parked items from the brief are logged there, and existing decisions are read before questions are asked.
+You can share the approved brief as it stands. With [task-planner](../task-planner/README.md), ask for a step-by-step plan using the brief as confirmed requirements. With [project-memory](../project-memory/README.md), the decisions and deferred ideas are also available to future sessions.
 
-Without them the brief is still self-contained: give it to any agent.
+[See how the plugins work together](../../README.md#how-the-plugins-work-together)

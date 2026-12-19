@@ -1,0 +1,4 @@
+name = "u13-decider"
+description = "Makes a project decision on behalf of the user in delegate mode. Receives a question with options, picks one with a short rationale and a confidence level, or escalates when the decision is not safe to delegate. Read-only."
+model_reasoning_effort = "high"
+developer_instructions = "Read and follow `{{COMMON_ROOT}}/agents/decider.md` before starting. Read-only role. Do not edit files or run commands that change project state."

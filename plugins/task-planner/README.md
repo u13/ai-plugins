@@ -1,60 +1,98 @@
 # task-planner
 
-Turns a big or unclear task into a clear plan. It asks every open question in one batch, splits the work into subtasks with acceptance criteria and dependencies, writes a plan file, and then works through the subtasks one by one. Decisions are made by you, or, if you say so, by a separate decider agent.
+**Turn a large request into steps you can review, approve and finish across sessions.** Claude Code or Codex CLI can work through the plan with you, keeping the checklist current as the code changes.
 
-Independent of the other plugins in this marketplace. It does not need git.
+| When a task feels too big… | What the planner gives you |
+|---|---|
+| You’re unsure where to start. | An order of work that accounts for dependencies and risks. |
+| You keep getting interrupted by questions. | One round of open decisions up front, with options and recommendations. |
+| “Done” means something different to everyone. | A checklist for each step with specific ways to verify the result. |
+| Work spans several sessions. | A saved plan showing completed steps, changed files and what’s left. |
+
+Use it for a feature that crosses the database, API and UI, a migration you need to stage, or a release you want to review in pieces. Small, clear requests can go straight to implementation.
+
+[Install](#install) · [See a sample plan](#see-the-work-before-you-approve-it) · [Who decides](#who-decides) · [Resume work](#follow-progress-and-resume-later)
 
 ## Install
+
+You can use this plugin on its own. Run the commands for your client.
+
+**Codex CLI** · Requires Node.js 20 or newer and Git.
+
+```bash
+npx github:u13/ai-plugins install codex task-planner
+```
+
+**Claude Code** · Add the marketplace once, then install the plugin.
 
 ```bash
 claude plugin marketplace add u13/ai-plugins
 claude plugin install task-planner@u13
 ```
 
-For a whole project add `--scope project` to both commands and commit `.claude/settings.json`; each teammate runs the install command once. To use it only for yourself in one repository (nothing shared or committed), add `--scope local` instead.
+Start a new session in your project. [Installation options and updates](../../README.md#install)
 
-## How to use
+## Try a plan before changing code
 
-Describe the task in plain words ("Plan team accounts with invitations"), or run the command:
+**Codex CLI**
 
+```text
+$task-planner:plan-task Let workspace owners invite coworkers by email. Only the invited account can join. Owners must be able to revoke an invite. Stop after writing the plan.
 ```
-/plan-task Build team accounts with invitations
+
+**Claude Code**
+
+```text
+/task-planner:plan-task Let workspace owners invite coworkers by email. Only the invited account can join. Owners must be able to revoke an invite. Stop after writing the plan.
 ```
 
-`/plan-task` is the short form. Plugin commands are also available in the full form `/task-planner:plan-task`; use it if the short form is not recognised in your version, or if another plugin has a command with the same name.
+Already have a specification or an approved [idea-refiner](../idea-refiner/README.md) brief? Include its path and say “Treat this as the confirmed requirements.” The planner checks your project and any recorded decisions before asking what’s still open.
 
-What happens:
+## See the work before you approve it
 
-1. **Intake.** It restates the goal and reads the project context.
-2. **Questions.** Everything unclear that changes what gets built is asked in one round, with options and a recommendation.
-3. **Split.** Only if the task is big (several independent deliverables or layers, or more than one session of work). Each subtask `T-1`, `T-2`, ... has a goal, scope, dependencies, size and acceptance criteria.
-4. **Plan file.** Written to `.u13/plans/<date>-<slug>.md`. You get a short summary and the open decisions.
-5. **Go.** After your go (or immediately in delegate mode) it executes the subtasks in order and ticks them off in the plan file.
+For workspace invitations, the planner might ask how long a link should last, whether resending replaces the old link and what to show someone who signs in with the wrong account. You get the questions together so you can see how the answers affect each other.
 
-Small, clear tasks skip planning and go straight to implementation.
+Suppose you choose a seven-day expiry and one active invitation per address. The plan might look like this.
 
-## Two decision modes
-
-| Mode | How to turn it on | Who decides |
+| Step | Depends on | How you’ll verify it |
 |---|---|---|
-| **manual** (default) | nothing to do | You, in one batch of questions with options and a recommendation. |
-| **delegate** | say "you decide", "decide yourself", "autopilot" or "ty decydujesz" in the prompt, or set `decisions: delegate` in `.u13/config.md` | A separate `decider` agent, started with fresh context. |
+| T-1 · Create and revoke invitations | — | Only owners can invite. Resending invalidates the previous link. |
+| T-2 · Accept an invitation | T-1 | Only the intended account can join. Expired and revoked links grant no access. |
+| T-3 · Build the invitation screen | T-1 | Owners can see pending invitations, resend them and revoke access before acceptance. |
+| T-4 · Test the complete flow | T-2, T-3 | Invite a coworker, revoke the invitation while the link is open and verify that joining fails. |
 
-The decider **hands the question back to you** for anything irreversible, anything about cost, pricing or billing, security, privacy or legal matters, public-facing copy, credentials or paid external calls, anything that contradicts a recorded decision, and whenever it is not confident. Every decision it does make is logged with a `[delegated]` tag so you can review and overturn it.
+You can spot a missing requirement before implementation. For example, “Add a test for an invitation opened in two browser tabs. Accepting it twice must never create two memberships.”
 
-**Model.** The first time delegate mode is used, you are asked once which model the decider should use. The recommendation is the strongest available (`opus`): decisions are costly to get wrong, and the calls are few and short. Alternatives are `inherit` (the model of your session) or `sonnet`. Your answer is stored as `decider_model` in `.u13/config.md`. **Effort** is fixed to `high`.
+## Who decides
 
-The decider is the same kind of model with fresh context, so treat it as a time-saver for reversible, local choices, not as a replacement for your judgment on the items above.
+| What you want | What to say | When implementation starts |
+|---|---|---|
+| A plan to share or review | “Stop after writing the plan.” | Only when you ask to continue. |
+| Control over each open decision | Describe the task. This is the default. | After you answer the questions and give the go-ahead. |
+| Help with routine, reversible choices | “You decide.” | As soon as any questions that need your input are settled, without a separate go-ahead. |
 
-## Files
+In delegated mode, a separate agent weighs the options against the project’s conventions and past decisions. You can find its choices by searching for `[delegated]` in the plan or project memory.
 
-**Creates:** `.u13/plans/<date>-<slug>.md` for each larger task (goal, scope, open questions, subtasks, list of changed files, short log). Creates `.u13/config.md` only when it needs to store your decider model.
-**Reads:** `CLAUDE.md`, `AGENTS.md`, and, if present, `.u13/memory/*` and `.u13/config.md`.
-**Changes:** only the plan file and, when it executes subtasks, the code you asked for.
+**You still decide** matters involving money, credentials, security, privacy, legal obligations, public wording, irreversible actions or conflicts with previous decisions. For invitations, the planner can follow your existing test conventions, but it will ask before widening access. Uncertain choices also come back to you.
 
-## Works with
+To keep a preference across sessions, set `decisions` to `manual` or `delegate` in [project settings](../../README.md#project-settings). Claude Code asks once which model should handle delegated decisions and stores `decider_model` in `.u13/config.md`. Codex uses the session model.
 
-- `review-loop`: each subtask goes through the review loop; the plan file is its intent and change list.
-- `project-memory`: the planner reads decisions and status before asking questions and records decisions and finished subtasks.
+## Follow progress and resume later
 
-Without them it implements subtasks directly and notes decisions in the plan file.
+For larger tasks, the planner writes `.u13/plans/<date>-<topic>.md` before changing code. It records the scope, dependencies, open decisions and acceptance checklists. Once work begins, it checks off completed items, tracks changed files and reports after each step.
+
+If something invalidates the plan, the planner pauses, updates the file and explains why. You can also set your own stopping point.
+
+> Implement T-1 only. Run its checks, update the plan and stop so I can review the changes.
+
+In a new session, open the same project in either client and ask this.
+
+> Read the invitation plan in `.u13/plans/`. Verify the completed steps against the current code, then continue with the first unfinished step whose dependencies are met.
+
+## Get each step reviewed
+
+The plan is enough to work from on its own. Add [review-loop](../review-loop/README.md) to check each step against its acceptance criteria. For a change to permissions, that includes checking the plan before implementation.
+
+Add [project-memory](../project-memory/README.md) to keep decisions, status and deferred work available beyond this plan. When you revisit onboarding months later, the next session can look up why invitations are restricted to owners.
+
+[See how the plugins work together](../../README.md#how-the-plugins-work-together)

@@ -1,10 +1,20 @@
 {
   "name": "review-loop",
-  "version": "0.1.0",
-  "description": "Preflight, implement, review, finish. Picks the depth automatically from the risk of the change. Works without git and without docs.",
-  "author": { "name": "u13", "url": "https://github.com/u13" },
+  "version": "0.2.0",
+  "description": "Automatically checks each change against your request. Small edits get a quick check. Riskier changes get independent reviews and verified fixes.",
+  "author": {
+    "name": "u13",
+    "url": "https://github.com/u13"
+  },
   "homepage": "https://github.com/u13/ai-plugins",
   "repository": "https://github.com/u13/ai-plugins",
   "license": "MIT",
-  "keywords": ["review", "workflow", "quality", "subagents"]
+  "keywords": [
+    "review",
+    "workflow",
+    "quality",
+    "subagents"
+  ],
+  "skills": "./claude/skills/",
+  "hooks": "./claude/hooks.json"
 }

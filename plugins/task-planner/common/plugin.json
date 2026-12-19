@@ -1,0 +1,15 @@
+{
+  "description": "Clarify and split big tasks into subtasks with a plan file. Decisions are made by you (manual) or by a separate decider agent (delegate).",
+  "keywords": [
+    "planning",
+    "decisions",
+    "tasks"
+  ],
+  "version": "0.2.0",
+  "skills": {
+    "plan-task": "Use at the start of a larger or unclear task - a feature, an idea, a migration, \"plan this\", \"split this into steps\", \"figure out what to build\". Clarifies the goal, splits it into subtasks, writes a plan file, and hands each subtask to the change workflow. Decisions are made by the user (default) or by a separate decider agent when the user says \"you decide\", \"decide yourself\" or \"ty decydujesz\"."
+  },
+  "agents": {
+    "decider": "Makes a project decision on behalf of the user in delegate mode. Receives a question with options, picks one with a short rationale and a confidence level, or escalates when the decision is not safe to delegate. Read-only."
+  }
+}

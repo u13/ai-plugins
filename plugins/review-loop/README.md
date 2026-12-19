@@ -1,68 +1,112 @@
 # review-loop
 
-A change review loop for Claude Code: check the plan, implement, review, finish. The depth is chosen automatically from the risk of the change, so a typo fix stays cheap and a database migration gets the full treatment.
+**Get bugs fixed and missing functionality built without prompting for every fix.** Tell Claude Code or Codex CLI what to build. A small edit gets a quick check. For larger changes, two reviewers independently check the code and the original requirements. The finisher addresses their findings, then both reviewers verify the result.
 
-Independent of the other plugins in this marketplace. It works without git and without any project docs.
+Imagine a test that confirms a payment reminder shows the right amount. It passes even if opening the preview sends a real email. One reviewer checks how the code works. The other checks your requirement that reminders stay as drafts.
+
+[Install](#install) · [See it in action](#automatic-review) · [Review depth](#review-depth) · [Request a review](#choose-where-to-start) · [Settings](#what-changes-in-your-project)
 
 ## Install
+
+You can use this plugin on its own. Run the commands for your client.
+
+**Codex CLI** · Requires Node.js 20 or newer and Git.
+
+```bash
+npx github:u13/ai-plugins install codex review-loop
+```
+
+Start a new Codex session. Review and trust the `review-loop` hook when prompted or open `/hooks`. Codex skips automatic review until you trust the hook. Check it again if an update prompts you.
+
+**Claude Code** · Add the marketplace once, then install the plugin.
 
 ```bash
 claude plugin marketplace add u13/ai-plugins
 claude plugin install review-loop@u13
 ```
 
-For a whole project add `--scope project` to both commands and commit `.claude/settings.json`; each teammate runs the install command once. To use it only for yourself in one repository (nothing shared or committed), add `--scope local` instead.
+Start a new Claude Code session with the plugin enabled. [Installation options and updates](../../README.md#install)
 
-## How to use
+## Automatic review
 
-Ask for a change in plain words. The `change-workflow` skill picks it up, announces the level ("Level: standard - touches 6 files in the API layer") and runs the matching steps. If it does not start by itself, run `/review-loop:change-workflow`.
+Ask for a change in plain language.
 
-| Command | What it does |
+> Add a preview to the invoice reminder editor. Opening it must never send or queue an email.
+
+Before editing, `review-loop` chooses a [review depth](#review-depth) and explains why. For this feature, it implements the preview, runs the project’s checks and sends the change to two reviewers in parallel.
+
+| Role | What they do |
 |---|---|
-| `/review-loop:preflight <plan or description>` | Review a plan only; ask the open questions; do not implement. |
-| `/review-loop:review [intent]` | Review a change that is already made, then fix until approved. |
+| Code reviewer | Looks for bugs, security risks, performance issues, data loss and missing tests. |
+| Delivery auditor | Checks each requirement against the implementation and flags missing behavior or work outside the agreed scope. |
+| Finisher | Fixes bugs, completes missing parts of the task, adds or repairs tests and reruns the project’s checks. |
 
-For an always-on rule add this line to `CLAUDE.md` or `AGENTS.md`:
+### From finding a bug to verifying the fix
 
-```
-For every non-trivial change to code, config, schema or docs, use the review-loop:change-workflow skill.
-```
+> **Major issue · Preview queues a real email.** Opening the preview calls the same save action as the Send button. That action adds a delivery job.
+>
+> **Missing test** — The existing test checks the draft text. It never checks the queue.
 
-## Levels
+The finisher separates saving a draft from scheduling delivery and adds a test that opens the preview and checks that the email queue stays empty. Both reviewers then check the revised code and the original requirement again.
 
-| Level | Triggered by | Steps |
+**Approval takes two checks.** The code reviewer must approve the changes and the delivery auditor must confirm that every requirement is met. If a fix needs a decision, the plugin asks you. If a reviewer is unavailable or the loop reaches its fix limit, you see what remains open and why.
+
+## Review depth
+
+The plugin chooses a level for each change you ask the assistant to make, including follow-ups. If the work grows or touches a riskier area, it adds the missing checks.
+
+| Level | Typical changes | What runs |
 |---|---|---|
-| light | typos, comments, formatting, docs-only, tiny edits | implement, run checks |
-| standard | new feature or behaviour change, 3 or more files, shared modules, UI | implement, code review and delivery audit in parallel, 1 fix round |
-| strict | schema or migrations, auth, payments or quotas, secrets, dependencies, CI/deploy, public API, data deletion, security-sensitive code | preflight until GO, implement, both reviews, up to 3 fix rounds |
+| `light` | Typos, comments, formatting, small documentation edits | The assistant checks the edit against your request and runs relevant checks itself. |
+| `standard` | New features, UI, shared code or changes across several files | Clarify open questions, implement, run checks and both reviews, then make up to one round of fixes. |
+| `strict` | Authentication, payments, migrations, secrets, dependencies, public APIs, deployment or data deletion | Review the plan before editing, then run checks and both reviews with up to three rounds of fixes. |
 
-The level is re-checked after the change and can only go up. Say "quick" or "full review" to override. When unsure the higher level wins. Full rules: `skills/change-workflow/references/levels.md`.
+Say **“quick”** or **“full review”** to override the depth for one change. The plugin asks before lowering the level on a high-risk change. It reports any issues left when it reaches the fix limit.
 
-## What is inside
+## Choose where to start
 
-| Part | Role |
-|---|---|
-| skill `change-workflow` | The orchestrator: picks the level, runs the agents, batches all questions into one round, reports. |
-| agent `preflight-reviewer` | Before the change: completeness, consistency, consequences, alternatives; returns GO, NEEDS_INPUT or STOP with an acceptance checklist. |
-| agent `code-reviewer` | After the change: correctness, security, data safety, performance, tests; runs your checks; returns APPROVE, FIXES_NEEDED or NEEDS_INPUT. |
-| agent `delivery-auditor` | After the change: verifies every intended item against the real state; reviews product fit when your project's purpose is documented; returns COMPLETE, INCOMPLETE or NEEDS_INPUT. |
-| agent `change-finisher` | Fixes the findings without scope creep; asks instead of guessing. |
+Use a command when you want a specific check. For example, if you edited files yourself or a teammate sent you a patch, ask for a review of that existing change. Automatic review covers changes requested in the assistant session.
 
-The agents cannot ask you questions themselves. They return `NEEDS_INPUT`, and the orchestrator asks you everything in one batch. Nothing is assumed.
+| What you have | Codex CLI | Claude Code | What happens |
+|---|---|---|---|
+| A plan or an idea for a change | `$review-loop:preflight` | `/review-loop:preflight` | Check the plan, return a verdict and wait. No implementation. |
+| A change you want built | `$review-loop:change-workflow` | `/review-loop:change-workflow` | Implement it and run checks appropriate to the risk. |
+| A change already in your project | `$review-loop:review` | `/review-loop:review` | Review it, fix findings and check the result again. |
 
-## Files
+Add your request after the skill name. A sentence, a plan file or a checklist is enough. If you’re working without Git, include the files you changed.
 
-**Creates:** nothing.
-**Reads:** `CLAUDE.md`, `AGENTS.md`, README; if present, `.u13/config.md`, `.u13/plans/*` (as the intent and list of changed files) and `.u13/memory/*` (recorded decisions and status).
-**Changes:** only the code and files you asked to change. Product docs are proposed, not edited, unless `docs_edit: auto`.
+### Try a review without edits
 
-Without git the loop keeps a list of created, modified and deleted files and gives it to the reviewers instead of a diff.
+**Codex CLI**
 
-## Settings (optional `.u13/config.md`)
+```text
+$review-loop:review Review only, no edits. Reminders must stay as drafts. Can opening a preview send or queue email? Show me the evidence and any missing tests.
+```
 
-You do not need to configure anything. If you want to: `language` (default English) and `decisions` (`manual` or `delegate`). Rarely needed: `level` (force one level), `docs_edit` (let the plugin edit product docs), `gates` (the commands that check a change; detected from your project by default). See the root README for the table.
+**Claude Code**
 
-## Works with
+```text
+/review-loop:review Review only, no edits. Reminders must stay as drafts. Can opening a preview send or queue email? Show me the evidence and any missing tests.
+```
 
-- `task-planner`: each subtask of a plan goes through this loop; with `decisions: delegate` open questions go to its decider agent.
-- `project-memory`: reviewers check changes against recorded decisions, and the loop ends by updating status, decisions and backlog.
+Replace the reminder rule with a requirement from your project. The more specific you are about what must happen and what must never happen, the easier it is to spot a gap.
+
+## What changes in your project
+
+Reviews appear in the conversation. `preflight` stops at the checklist and verdict. **`review` and `change-workflow` can edit project files.** Use “review only, no edits” when you want a report. The plugin creates no separate review folder and won’t commit or push unless asked.
+
+The defaults work without configuration. For projects with specific requirements, set these [project preferences](../../README.md#project-settings) in `.u13/config.md`.
+
+| Setting | Default | Example |
+|---|---|---|
+| `level` | `auto` | `strict` checks the plan before each change. |
+| `gates` | `auto` | `pnpm lint && pnpm test` runs your chosen checks. |
+| `docs_edit` | `propose` | `auto` allows documentation updates. |
+
+## Check tomorrow’s work against today’s decisions
+
+With [project-memory](../project-memory/README.md), a decision like **D-014 · Drafts only** stays available across sessions. A later review can check the code against it, update progress and save deferred findings to the backlog.
+
+With [task-planner](../task-planner/README.md), each step arrives with its own acceptance checklist. Try “Review the invoice plan before we start. Flag any step that could contact a client.”
+
+[See the complete workflow](../../README.md#how-the-plugins-work-together)
