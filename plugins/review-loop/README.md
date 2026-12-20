@@ -18,7 +18,7 @@ npx github:u13/ai-plugins install codex review-loop
 
 Start a new Codex session. Review and trust the `review-loop` hook when prompted or open `/hooks`. Codex skips automatic review until you trust the hook. Check it again if an update prompts you.
 
-**Claude Code** · Add the marketplace once, then install the plugin.
+**Claude Code** · Automatic review requires Node.js 20 or newer. Add the marketplace once, then install the plugin.
 
 ```bash
 claude plugin marketplace add u13/ai-plugins

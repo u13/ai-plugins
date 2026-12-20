@@ -1,24 +1,6 @@
-import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
-import { checkMemory, hash, readMemory, report } from './memory-lint.mjs'
-
-function manual(cwd) {
-  const indexes = readMemory(cwd)
-  const head = {}
-  for (const file of ['DECISIONS.md', 'DECISIONS.archive.md']) {
-    try {
-      head[file] = execFileSync('git', ['--no-pager', 'show', 'HEAD:./.u13/memory/' + file],
-        { cwd, encoding: 'utf8', stdio: 'pipe', maxBuffer: 4194304, timeout: 3000 })
-    } catch { /* No Git, commit or tracked index. Structural checks still work. */ }
-  }
-  const previous = checkMemory(cwd, head).snapshot.decisions
-  const { issues } = checkMemory(cwd, indexes, previous)
-  console.log(Object.keys(head).length ? 'Compared decisions with available files in HEAD.' :
-    'No committed decision baseline available. Checked current files only.')
-  console.log(report(issues, Infinity) || (Object.keys(indexes).length ? 'No memory issues found.' : 'No memory indexes found.'))
-  if (issues.some(issue => issue.level === 'error')) process.exitCode = 1
-}
+import { checkMemory, hash, readMemory, report, runCheck } from './memory-lint.mjs'
 
 function targetsMemory({ cwd, tool_name, tool_input }) {
   const paths = tool_name === 'apply_patch'
@@ -98,9 +80,5 @@ if (process.argv[2] === '--hook') {
     feedback(event.hook_event_name, 'Project memory validation unavailable. Check local files and plugin data access, then run project-memory:memory-lint.')
   }
 } else {
-  try { manual(process.cwd()) }
-  catch (error) {
-    console.error('Could not check project memory. ' + error.message)
-    process.exitCode = 2
-  }
+  runCheck()
 }

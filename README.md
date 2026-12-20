@@ -13,7 +13,19 @@
 
 Each plugin works independently. Install your selection once and use it across projects. Each project keeps its own history.
 
-[Install for Codex CLI](#codex-cli) · [Install for Claude Code](#claude-code) · [Try memory and review](#everyday-development) · [Explore the full workflow](#how-the-plugins-work-together) · [Skill commands](#skill-commands) · [Settings](#project-settings)
+[Compatibility](#compatibility) · [Install for Codex CLI](#codex-cli) · [Install for Claude Code](#claude-code) · [Try memory and review](#everyday-development) · [Explore the full workflow](#how-the-plugins-work-together) · [Skill commands](#skill-commands) · [Settings](#project-settings)
+
+## Compatibility
+
+For automatic review and memory updates, start **Claude Code or Codex CLI in your project folder** with the plugins and hooks enabled. Both workflows need Node.js 20 or newer. [Check the latest test results](https://github.com/u13/ai-plugins/actions/workflows/test.yml) for Windows, macOS and Linux.
+
+| Where you work | What to expect |
+|---|---|
+| Claude Desktop or claude.ai | [Check project memory](plugins/project-memory/README.md#check-project-memory) when the session can access Node.js, the bundled checker and your notes. In [separate Chat and Cowork modes](https://support.claude.com/en/articles/13837440-use-plugins-in-claude), Chat runs skills while Cowork also supports hooks and subagents. |
+| Codex desktop or cloud | Local sessions can use trusted plugin hooks. [Cloud orchestration](https://learn.chatgpt.com/docs/hooks#hooks-with-cloud-orchestration) skips these hooks, so automatic review and memory updates won’t start through them. |
+| Native Windows | Use the same install commands below in PowerShell. Install Git for Windows and Node.js, then open a fresh terminal. For Codex, use the native executable or the official npm installation. No symbolic links or Developer Mode are required by the plugins. |
+
+If PowerShell blocks the npm script launcher, use `npx.cmd` in place of `npx`. If you work in WSL, install the CLI, Git and Node.js in that same environment.
 
 ## Install
 
@@ -56,7 +68,7 @@ Add the marketplace once.
 claude plugin marketplace add u13/ai-plugins
 ```
 
-Run the install command for each plugin you want. The automatic checks in `project-memory` require Node.js 20 or newer.
+Run the install command for each plugin you want. Automatic review and project memory require Node.js 20 or newer.
 
 ```bash
 # Keep project context and review changes

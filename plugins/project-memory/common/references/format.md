@@ -1,6 +1,6 @@
 # Memory file formats
 
-All files are plain Markdown. One entry per line. Fields are separated by ` | `. Aim for at most 300 characters per entry. Use YYYY-MM-DD or `unknown` for an undated imported decision. Examples illustrate the format and must never be copied as project data.
+All files are plain Markdown. One entry per line. Fields are separated by ` | `. Aim for at most 300 characters per entry. Use YYYY-MM-DD or `unknown` for an undated imported decision. Preserve existing `n/d` dates on older imports. Examples illustrate the format and must never be copied as project data.
 
 ## DECISIONS.md (active decisions only)
 

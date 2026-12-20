@@ -2,7 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { devNull, tmpdir } from 'node:os'
+import { runHook } from './hooks.mjs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { checkMemory, readMemory, report } from '../plugins/project-memory/common/memory-lint.mjs'
@@ -33,12 +34,8 @@ function project(t) {
       tool_input: tool === 'apply_patch' ? { command: '*** Begin Patch\n*** Update File: .u13/memory/DECISIONS.md\n*** End Patch' }
         : { file_path: join(dir, 'DECISIONS.md') }, ...extra,
     }
-    const result = spawnSync('sh', ['-c', rule.command], {
-      cwd, input: JSON.stringify(input), encoding: 'utf8',
-      env: { ...process.env, PLUGIN_ROOT: root, PLUGIN_DATA: data, CLAUDE_PLUGIN_ROOT: root, CLAUDE_PLUGIN_DATA: data },
-    })
-    assert.equal(result.status, 0, result.stderr)
-    return result.stdout ? JSON.parse(result.stdout).hookSpecificOutput : null
+    const output = runHook(rule.command, cwd, root, data, input)
+    return output ? JSON.parse(output).hookSpecificOutput : null
   }
   const manual = () => spawnSync(process.execPath, [join(root, 'common/check.mjs')], { cwd, encoding: 'utf8' })
   return { cwd, dir, data, write, hook, manual }
@@ -55,6 +52,18 @@ test('existing entries and references are distinct from ID definitions', t => {
     'LESSONS.md': lesson,
   })
   assert.deepEqual(issues, [])
+})
+
+test('legacy undated decisions and prose arrows do not hide genuine broken links', t => {
+  const { cwd } = project(t)
+  const indexes = {
+    'DECISIONS.md': 'D-007 | n/d | mail | Workflow: draft -> review -> sent.',
+    'DECISIONS.archive.md': 'D-1 | n/d | mail | Inbox -> archive. [obsolete: replaced]',
+    'LESSONS.md': lesson + ' -> lessons/missing.md',
+  }
+  const { issues } = checkMemory(cwd, indexes)
+  assert.equal(issues.length, 1)
+  assert.match(report(issues), /Missing or invalid detail file for L-1/)
 })
 
 test('malformed dates, IDs, priorities, lesson fields and cross-archive duplicates are errors', t => {
@@ -142,7 +151,9 @@ test('manual lint is read-only, works with no Git and never follows index symlin
   assert.equal(result.status, 1)
   assert.match(result.stdout, /DECISIONS.md:1/)
   assert.equal(read(join(dir, 'DECISIONS.md')), 'invalid')
-  symlinkSync(join(dir, 'DECISIONS.md'), join(dir, 'STATUS.md'))
+  // Junctions need no Windows developer mode or administrator privileges.
+  mkdirSync(join(cwd, 'other'))
+  symlinkSync(join(cwd, 'other'), join(dir, 'STATUS.md'), process.platform === 'win32' ? 'junction' : 'dir')
   assert.throws(() => readMemory(cwd), /safely read/)
 })
 
@@ -184,7 +195,7 @@ test('manual lint compares tracked decisions with HEAD in an isolated Git fixtur
   const git = (...args) => {
     const result = spawnSync('git', args, {
       cwd, encoding: 'utf8',
-      env: { PATH: process.env.PATH, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' },
+      env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1' },
     })
     assert.equal(result.status, 0, result.stderr)
   }

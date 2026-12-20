@@ -5,6 +5,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSyn
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { command, sameSource } from './commands.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const home = resolve(process.env.CODEX_HOME || join(homedir(), '.codex'))
@@ -18,7 +19,8 @@ const usage = 'Usage: ai-plugins <install|update|check|uninstall> codex [--local
 
 function codex(...args) {
   // Avoid repo-scoped marketplaces shadowing a configured marketplace.
-  const result = execFileSync('codex', ['plugin', ...args, '--json'], {
+  const [bin, ...prefix] = command('codex')
+  const result = execFileSync(bin, [...prefix, 'plugin', ...args, '--json'], {
     cwd: home, env: { ...process.env, CODEX_HOME: home }, encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'inherit'],
   })
@@ -93,7 +95,7 @@ function main([action, platform, ...args]) {
     }
   }
   const source = local ? realpathSync(root) : github
-  if (marketplace && marketplace.marketplaceSource.source !== source)
+  if (marketplace && !sameSource(marketplace.marketplaceSource.source, source))
     throw new Error('u13 already points to ' + marketplace.marketplaceSource.source +
       '. Use the matching checkout and --local for a local marketplace.')
   if (!marketplace) {

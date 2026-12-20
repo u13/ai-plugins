@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { lstatSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -45,7 +46,8 @@ function validEntry(prefix, fields) {
   const [, second, third, fourth] = fields
   if (!second || !third) return false
   if (prefix === 'B') return /^P[012]$/.test(second) && fourth
-  if (!validDate(second) && !(prefix === 'D' && second === 'unknown')) return false
+  // Undated imported decisions may already use n/d. Keep those entries immutable.
+  if (!validDate(second) && !(prefix === 'D' && /^(unknown|n\/d)$/i.test(second))) return false
   if (prefix === 'M') return true
   if (!fourth) return false
   if (prefix === 'D') return true
@@ -97,7 +99,8 @@ export function checkMemory(cwd, indexes, previous = {}) {
         decisions[id] ??= digest
       }
       if (prefix === 'D' || prefix === 'L') {
-        for (const [, path] of line.matchAll(/\s->\s*(\S+)/g)) {
+        // Arrows also describe transitions in plain prose. Only validate detail links.
+        for (const [, path] of line.matchAll(/\s->\s*((?:decisions|lessons)\/\S*)/g)) {
           const exists = Boolean(detailExists(cwd, path, prefix))
           details.push(exists)
           if (!exists) issue('warning', at, 'Missing or invalid detail file for ' + id + '.')
@@ -115,4 +118,29 @@ export function report(issues, max = 20) {
   const lines = issues.slice(0, max).map(({ level, at, message }) => level + ' ' + at + ' — ' + message)
   if (issues.length > max) lines.push((issues.length - max) + ' more issues. Run project-memory:memory-lint.')
   return lines.join('\n')
+}
+
+function manual(cwd) {
+  const indexes = readMemory(cwd)
+  const head = {}
+  for (const file of ['DECISIONS.md', 'DECISIONS.archive.md']) {
+    try {
+      head[file] = execFileSync('git', ['--no-pager', 'show', 'HEAD:./.u13/memory/' + file],
+        { cwd, encoding: 'utf8', stdio: 'pipe', maxBuffer: 4194304, timeout: 3000 })
+    } catch { /* No Git, commit or tracked index. Structural checks still work. */ }
+  }
+  const previous = checkMemory(cwd, head).snapshot.decisions
+  const { issues } = checkMemory(cwd, indexes, previous)
+  console.log(Object.keys(head).length ? 'Compared decisions with available files in HEAD.' :
+    'No committed decision baseline available. Checked current files only.')
+  console.log(report(issues, Infinity) || (Object.keys(indexes).length ? 'No memory issues found.' : 'No memory indexes found.'))
+  if (issues.some(issue => issue.level === 'error')) process.exitCode = 1
+}
+
+export function runCheck() {
+  try { manual(process.cwd()) }
+  catch (error) {
+    console.error('Could not check project memory. ' + error.message)
+    process.exitCode = 2
+  }
 }

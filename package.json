@@ -7,6 +7,6 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "generate": "node scripts/generate.mjs",
-    "test": "node scripts/generate.mjs --check && node --test tests/*.test.mjs"
+    "test": "node scripts/generate.mjs --check && node --test"
   }
 }

@@ -28,7 +28,7 @@ for (const name of plugins) {
   for (const [platform, root] of [['claude', '${CLAUDE_PLUGIN_ROOT}'], ['codex', '${PLUGIN_ROOT}']]) {
     const manifest = { ...metadata, skills: './' + platform + '/skills/' }
     if (existsSync(dir + '/common/activation.md')) {
-      const command = 'cat "' + root + '/common/activation.md"'
+      const command = `node -e "process.stdout.write(require('node:fs').readFileSync(process.argv[1]))" "${root}/common/activation.md"`
       manifest.hooks = './' + platform + '/hooks.json'
       const hook = { type: 'command', command, statusMessage: 'Loading ' + name + ' instructions' }
       const hooks = { UserPromptSubmit: [{ hooks: [hook] }] }
@@ -48,13 +48,26 @@ for (const name of plugins) {
 
   for (const [role, text] of Object.entries(agents)) {
     const memoryRule = 'Never write .u13/memory/ directly or through tools. Report confirmed decisions, reasons and deferred items to the main agent.'
-    emit(dir + '/claude/agents/' + role + '.md', claude.agent(role, text, memoryRule))
+    emit(dir + '/agents/' + role + '.md', claude.agent(role, text, memoryRule))
     emit(dir + '/codex/agents/' + role + '.toml', codex.agent(role, text, memoryRule))
   }
   for (const [skill, text] of Object.entries(skills)) {
     const path = '/skills/' + skill + '/SKILL.md'
-    emit(dir + '/claude' + path, claude.skill(name, skill, text))
-    emit(dir + '/codex' + path, codex.skill(name, skill, text))
+    // A chat session may expose a single skill directory without the plugin root.
+    let fallback = ''
+    let portable = ''
+    if (skill === 'memory-lint') {
+      const source = readFileSync(dir + '/common/skills/' + skill + '.md', 'utf8')
+      const start = source.indexOf('\n## Manual review\n')
+      if (start < 0) throw new Error('Missing manual review instructions for ' + skill)
+      fallback = source.slice(start)
+      portable = '\n' + source
+      const checker = readFileSync(dir + '/common/memory-lint.mjs', 'utf8')
+      emit(dir + '/claude/skills/memory-lint/scripts/check.mjs',
+        '// Generated from common/memory-lint.mjs by scripts/generate.mjs.\n' + checker + '\nrunCheck()\n')
+    }
+    emit(dir + '/claude' + path, claude.skill(name, skill, text) + portable)
+    emit(dir + '/codex' + path, codex.skill(name, skill, text) + fallback)
   }
 }
 emit('.claude-plugin/marketplace.json', {

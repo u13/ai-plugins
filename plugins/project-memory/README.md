@@ -91,6 +91,10 @@ The main assistant collects decisions and deferred work from other agents and wr
 
 To check existing notes after a manual edit or a merge, run **`$project-memory:memory-lint`** in Codex or **`/project-memory:memory-lint`** in Claude Code. The check reports issues without changing your notes.
 
+**Using Claude Desktop?** The Claude skill includes its own copy of the checker. If your session can run Node.js and read the skill folder and project files, ask it to check each project separately. Look for a report for each project, including whether the checker could compare decisions with Git. [Check client compatibility](../../README.md#compatibility).
+
+If the checker can’t run, the assistant can do a **manual review** of visible notes. A project marked **Not checked** needs files. Attach the relevant Markdown files from `.u13/memory/` or paste a redacted excerpt. Include both `DECISIONS.md` and `DECISIONS.archive.md` to check duplicate IDs, and an earlier copy to check rewritten decisions. A manual review doesn’t monitor your local project or save changes.
+
 Automatic checks compare memory before and after supported edits, even without Git. They temporarily store IDs and fingerprints in local plugin data. The manual check compares decisions with the latest Git commit when available. Without an earlier version, it can check the current files but cannot reconstruct past edits.
 
 ## Save a specific stopping point

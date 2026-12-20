@@ -2,16 +2,27 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { createInterface } from 'node:readline'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { command, windowsCommand, sameSource } from '../scripts/commands.mjs'
+import { runHook } from './hooks.mjs'
 
 const repo = fileURLToPath(new URL('../', import.meta.url))
 const read = path => readFileSync(path, 'utf8')
 const json = path => JSON.parse(read(path))
 const plugins = json(join(repo, '.agents/plugins/marketplace.json')).plugins.map(p => p.name)
-const available = cmd => spawnSync(cmd, ['--version']).status === 0
+function available(name) {
+  try {
+    const [bin, ...args] = command(name)
+    if (spawnSync(bin, [...args, '--version']).status === 0) return true
+  } catch (error) {
+    if (process.env.U13_REQUIRE_CLIS) throw error
+  }
+  if (process.env.U13_REQUIRE_CLIS) throw new Error('Missing required CLI: ' + name)
+  return false
+}
 const automatic = ['project-memory', 'review-loop']
 
 test('native entry points resolve one shared implementation', () => {
@@ -37,19 +48,23 @@ test('native entry points resolve one shared implementation', () => {
       const manifest = json(join(dir, '.' + platform + '-plugin/plugin.json'))
       const base = join(dir, manifest.skills)
       assert.deepEqual(readdirSync(base).sort(), Object.keys(skills).sort())
-      const agentDir = join(dir, platform, 'agents')
+      const agentDir = platform === 'claude' ? join(dir, 'agents') : join(dir, 'codex/agents')
       assert.deepEqual(existsSync(agentDir) ? readdirSync(agentDir).sort() : [],
         Object.keys(agents).map(r => r + ext).sort())
       for (const role of Object.keys(agents)) {
         const agent = read(join(agentDir, role + ext))
         assert.ok(agent.includes('/agents/' + role + '.md'))
         assert.match(agent, /Never write \.u13\/memory\//)
-        if (platform === 'claude') assert.equal(readlinkSync(join(dir, 'agents')), 'claude/agents')
+        assert.ok(lstatSync(agentDir).isDirectory(), 'Agents must work with Git symlinks disabled')
       }
       for (const name of Object.keys(skills)) {
         const skill = join(base, name, 'SKILL.md')
         const text = read(skill)
         assert.doesNotMatch(text, platform === 'claude' ? /codex/i : /claude/i)
+        if (platform === 'claude' && name === 'memory-lint') {
+          assert.ok(text.endsWith(read(join(common, 'skills/memory-lint.md'))))
+          continue
+        }
         const link = text.match(/Read and follow `(.*?)`/)[1].replace('${CLAUDE_PLUGIN_ROOT}', dir)
         const target = resolve(dirname(skill), link)
         assert.equal(target, join(common, 'skills', name + '.md'))
@@ -73,15 +88,74 @@ function fixture(t) {
     cpSync(join(repo, folder), join(root, folder), { recursive: true, verbatimSymlinks: true })
   mkdirSync(join(home, 'agents'), { recursive: true })
   const env = { ...process.env, CODEX_HOME: home, CLAUDE_CONFIG_DIR: join(tmp, 'claude') }
-  const run = (cmd, ...args) => execFileSync(cmd, args, {
-    cwd: tmp, env, encoding: 'utf8', stdio: 'pipe', timeout: 30000,
-  })
+  const run = (cmd, ...args) => {
+    const [bin, ...prefix] = cmd === process.execPath ? [cmd] : command(cmd)
+    return execFileSync(bin, [...prefix, ...args], {
+      cwd: tmp, env, encoding: 'utf8', stdio: 'pipe', timeout: 30000,
+    })
+  }
   const cli = (action, ...names) => run(process.execPath, join(root, 'scripts/cli.mjs'), action, 'codex', '--local', ...names)
   return { home, root, run, cli, env }
 }
 
+test('memory-lint retains a read-only manual review when only the skill is visible', () => {
+  const dir = join(repo, 'plugins/project-memory')
+  const source = read(join(dir, 'common/skills/memory-lint.md'))
+  const manual = source.match(/^## Manual review\n[\s\S]+/m)[0]
+  for (const platform of ['claude', 'codex']) {
+    const skill = read(join(dir, platform, 'skills/memory-lint/SKILL.md'))
+    assert.ok(skill.endsWith(manual))
+    assert.match(skill, /common\/check\.mjs/)
+  }
+  assert.match(manual, /read-only/)
+  assert.match(manual, /If no notes are visible/)
+  assert.match(manual, /Not checked/)
+  assert.match(manual, /each project's findings and ID checks separate/)
+  assert.match(manual, /Never claim an automated pass/)
+})
+
+test('a detached Claude skill checks two projects independently without the plugin cache', t => {
+  const tmp = mkdtempSync(join(tmpdir(), 'detached skill '))
+  t.after(() => rmSync(tmp, { recursive: true, force: true }))
+  const skill = join(tmp, 'skills', 'memory-lint')
+  cpSync(join(repo, 'plugins/project-memory/claude/skills/memory-lint'), skill, { recursive: true })
+  const script = join(skill, 'scripts', 'check.mjs')
+  assert.ok(read(join(skill, 'SKILL.md')).includes('${CLAUDE_SKILL_DIR}/scripts/check.mjs'))
+  assert.ok(!existsSync(join(tmp, 'common')))
+  const line = 'D-007 | 2026-12-01 | mail | Keep drafts.\r\n'
+  for (const [name, content, status] of [['docs folder', line, 0], ['backend & tests', line.repeat(2), 1]]) {
+    const cwd = join(tmp, name)
+    const dir = join(cwd, '.u13/memory')
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, 'DECISIONS.md'), content)
+    const result = spawnSync(process.execPath, [script], { cwd, encoding: 'utf8' })
+    assert.equal(result.status, status, result.stderr)
+    assert.match(result.stdout, status ? /Duplicate D-7/ : /No memory issues found/)
+    assert.equal(read(join(dir, 'DECISIONS.md')), content)
+  }
+})
+
+test('Windows native and npm launchers preserve paths and arguments without a command shell', t => {
+  const binDir = mkdtempSync(join(tmpdir(), 'u13 bin & tools '))
+  t.after(() => rmSync(binDir, { recursive: true, force: true }))
+  const npm = join(binDir, 'node_modules/@openai/codex/bin/codex.js')
+  mkdirSync(dirname(npm), { recursive: true })
+  writeFileSync(npm, 'console.log(JSON.stringify(process.argv.slice(2)))')
+  writeFileSync(join(binDir, 'codex.cmd'), 'exit /b 1')
+  const [bin, ...args] = windowsCommand('codex', ';"' + binDir + '"')
+  const source = 'C:\\work with spaces\\R&D (test)\\repo'
+  const input = ['plugin', 'marketplace', 'add', source, '--json']
+  assert.deepEqual(JSON.parse(execFileSync(bin, [...args, ...input], { encoding: 'utf8' })), input)
+  const native = join(binDir, 'codex.exe')
+  writeFileSync(native, '')
+  assert.deepEqual(windowsCommand('codex', binDir), [native])
+  assert.ok(sameSource('\\\\?\\C:\\Work\\Plugin', 'c:/work/plugin', 'win32'))
+  assert.equal(sameSource('C:/work', 'D:/work', 'win32'), false)
+  assert.equal(sameSource('https://host/one', 'https://host/two', 'win32'), false)
+})
+
 test('ordinary prompts load shared instructions without editing the project', t => {
-  const { root, run } = fixture(t)
+  const { root } = fixture(t)
   for (const name of plugins) {
     const dir = join(root, 'plugins', name)
     for (const platform of ['claude', 'codex']) {
@@ -92,8 +166,8 @@ test('ordinary prompts load shared instructions without editing the project', t 
       const [{ hooks: [hook] }] = UserPromptSubmit
       const variable = platform === 'claude' ? '${CLAUDE_PLUGIN_ROOT}' : '${PLUGIN_ROOT}'
       assert.equal(hook.type, 'command')
-      assert.equal(hook.command, 'cat "' + variable + '/common/activation.md"')
-      const context = run('sh', '-c', hook.command.replace(variable, dir))
+      assert.ok(hook.command.includes(variable + '/common/activation.md'))
+      const context = runHook(hook.command, dirname(root), dir)
       assert.equal(context, read(join(dir, 'common/activation.md')))
       assert.match(context, /read-only/)
       if (name === 'review-loop') assert.match(context, /review-loop:change-workflow/)
@@ -108,7 +182,8 @@ test('ordinary prompts load shared instructions without editing the project', t 
 
 // Skill discovery alone doesn't tell us whether Codex actually loaded the hooks.
 async function codexHooks({ home, env }) {
-  const server = spawn('codex', ['app-server', '--listen', 'stdio://'], { cwd: home, env, timeout: 10000 })
+  const [bin, ...args] = command('codex')
+  const server = spawn(bin, [...args, 'app-server', '--listen', 'stdio://'], { cwd: home, env, timeout: 20000 })
   const send = (id, method, params) => server.stdin.write(JSON.stringify({ id, method, params }) + '\n')
   try {
     send(1, 'initialize', { clientInfo: { name: 'tests', version: '1' }, capabilities: { experimentalApi: true } })
@@ -143,13 +218,13 @@ test('Codex registers both automatic workflows, leaves trust to the user and rem
       const name = hook.pluginId.split('@')[0]
       const path = json(join(f.home, 'u13-plugins.json')).plugins[name].path
       if (hook.eventName !== 'userPromptSubmit') {
-        assert.match(hook.command, /common\/check\.mjs" --hook "[^"]+project-memory-u13"/)
+        assert.match(hook.command.replaceAll('\\', '/'), /common\/check\.mjs" --hook "[^"]+project-memory-u13"/)
         assert.ok(existsSync(join(path, 'common/check.mjs')))
         assert.ok(new RegExp(hook.matcher).test('apply_patch'))
         continue
       }
-      assert.equal(hook.command, 'cat "' + join(path, 'common/activation.md') + '"')
-      assert.equal(f.run('sh', '-c', hook.command), read(join(f.root, 'plugins', name, 'common/activation.md')))
+      assert.match(hook.command.replaceAll('\\', '/'), /common\/activation\.md"/)
+      assert.equal(runHook(hook.command, f.home, path), read(join(f.root, 'plugins', name, 'common/activation.md')))
     }
     f.cli('uninstall', 'review-loop')
     assert.deepEqual((await codexHooks(f)).map(h => h.pluginId), Array(3).fill('project-memory@u13'))
