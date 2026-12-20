@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { devNull, tmpdir } from 'node:os'
+import { tmpdir } from 'node:os'
 import { runHook } from './hooks.mjs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -192,10 +192,13 @@ test('an archive move in one tool call passes without leaving a snapshot', t => 
 
 test('manual lint compares tracked decisions with HEAD in an isolated Git fixture', t => {
   const { cwd, write, manual } = project(t)
+  // Git for Windows rejects Node's null device as a configuration file.
+  const globalConfig = join(cwd, 'empty.gitconfig')
+  writeFileSync(globalConfig, '')
   const git = (...args) => {
     const result = spawnSync('git', args, {
       cwd, encoding: 'utf8',
-      env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1' },
+      env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, GIT_CONFIG_GLOBAL: globalConfig, GIT_CONFIG_NOSYSTEM: '1' },
     })
     assert.equal(result.status, 0, result.stderr)
   }

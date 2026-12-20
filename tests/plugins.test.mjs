@@ -6,7 +6,7 @@ import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, re
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { command, windowsCommand, sameSource } from '../scripts/commands.mjs'
+import { command, windowsCommand, sameSource, verifyMarketplace } from '../scripts/commands.mjs'
 import { runHook } from './hooks.mjs'
 
 const repo = fileURLToPath(new URL('../', import.meta.url))
@@ -152,6 +152,19 @@ test('Windows native and npm launchers preserve paths and arguments without a co
   assert.ok(sameSource('\\\\?\\C:\\Work\\Plugin', 'c:/work/plugin', 'win32'))
   assert.equal(sameSource('C:/work', 'D:/work', 'win32'), false)
   assert.equal(sameSource('https://host/one', 'https://host/two', 'win32'), false)
+})
+
+test('a root-only Codex marketplace must match the requested local checkout', () => {
+  const root = resolve(repo)
+  const marketplace = { name: 'u13', root }
+  const github = 'https://github.com/u13/ai-plugins.git'
+  assert.doesNotThrow(() => verifyMarketplace(marketplace, root, true))
+  assert.throws(() => verifyMarketplace(marketplace, join(root, 'other'), true), /already points/)
+  assert.throws(() => verifyMarketplace(marketplace, github, false), /Cannot verify/)
+  assert.throws(() => verifyMarketplace({ name: 'u13' }, root, true), /Cannot verify/)
+  const remote = { ...marketplace, marketplaceSource: { source: github } }
+  assert.doesNotThrow(() => verifyMarketplace(remote, github, false))
+  assert.throws(() => verifyMarketplace(remote, root, true), /already points/)
 })
 
 test('ordinary prompts load shared instructions without editing the project', t => {

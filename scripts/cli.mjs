@@ -5,7 +5,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSyn
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { command, sameSource } from './commands.mjs'
+import { command, verifyMarketplace } from './commands.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const home = resolve(process.env.CODEX_HOME || join(homedir(), '.codex'))
@@ -95,9 +95,7 @@ function main([action, platform, ...args]) {
     }
   }
   const source = local ? realpathSync(root) : github
-  if (marketplace && !sameSource(marketplace.marketplaceSource.source, source))
-    throw new Error('u13 already points to ' + marketplace.marketplaceSource.source +
-      '. Use the matching checkout and --local for a local marketplace.')
+  if (marketplace) verifyMarketplace(marketplace, source, local)
   if (!marketplace) {
     if (action !== 'install') throw new Error('Missing u13 marketplace. Reinstall first.')
     state.createdMarketplace = !codex('marketplace', 'add', source).alreadyAdded
