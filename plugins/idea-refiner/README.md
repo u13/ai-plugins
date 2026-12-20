@@ -87,7 +87,7 @@ Important findings come back as questions. Smaller risks appear in the summary. 
 
 ## What gets saved
 
-After the first analysis, the skill creates `.u13/brief/<date>-<topic>.md` and updates it after each round. The brief includes the goal, scope, risks, decisions, services you’ll need and items you’ve set aside. Here’s a sample excerpt after you’ve chosen the invitation rules.
+After the first analysis, the skill creates `.u13/briefs/<date>-<topic>.md` and updates it after each round. The brief includes the goal, scope, risks, decisions, services you’ll need and items you’ve set aside. Here’s a sample excerpt after you’ve chosen the invitation rules.
 
 | Part of the brief | Agreed scope |
 |---|---|
@@ -100,7 +100,9 @@ The file stays a draft until you approve the final summary. The skill writes the
 
 ## Resume or move into planning
 
-To continue later in either client, ask **“Resume the workspace invitation brief in `.u13/brief/`. Show me which choices still need my answer.”**
+To continue later in either client, ask **“Resume the workspace invitation brief in `.u13/briefs/`. Show me which choices still need my answer.”**
+
+If you started a draft in the old `.u13/brief/` folder, the refiner can still find it. When you resume work, it moves that draft to `.u13/briefs/` on the next save. Other files stay where they are.
 
 You can share the approved brief as it stands. With [task-planner](../task-planner/README.md), ask for a step-by-step plan using the brief as confirmed requirements. With [project-memory](../project-memory/README.md), the decisions and deferred ideas are also available to future sessions.
 

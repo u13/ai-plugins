@@ -18,12 +18,23 @@ function emit(path, value) {
 const owner = { name: 'u13', url: 'https://github.com/u13' }
 const repository = owner.url + '/ai-plugins'
 const marketplaces = { claude: [], codex: [] }
+const noteWriters = new Set(['refine-idea', 'plan-task', 'memory-init', 'memory-update', 'change-workflow'])
+function guideRule(skill, path) {
+  if (!noteWriters.has(skill)) return ''
+  return '\nAfter saving a brief, plan, memory or settings in `.u13/`, the main agent must create `.u13/README.md` if missing. ' +
+    'From the project root, ' + path + '. If Node is unavailable, copy the Markdown template from the installed helper using a create-only operation. ' +
+    'Never overwrite the guide, follow symlinks or create it on a read-only or unchanged request.\n'
+}
+
+const helper = '// Generated from common/ensure-readme.mjs by scripts/generate.mjs.\n' + readFileSync('common/ensure-readme.mjs', 'utf8')
 const plugins = readdirSync('plugins', { withFileTypes: true })
   .filter(entry => entry.isDirectory()).map(entry => entry.name).sort()
 for (const name of plugins) {
   const dir = './plugins/' + name
   const { version, description, keywords, agents, skills } =
     JSON.parse(readFileSync(dir + '/common/plugin.json', 'utf8'))
+  // Each plugin can be installed alone, without the rest of the repository.
+  if (Object.keys(skills).some(skill => noteWriters.has(skill))) emit(dir + '/common/ensure-readme.mjs', helper)
   const metadata = { name, version, description, author: owner, homepage: repository, repository, license: 'MIT', keywords }
   for (const [platform, root] of [['claude', '${CLAUDE_PLUGIN_ROOT}'], ['codex', '${PLUGIN_ROOT}']]) {
     const manifest = { ...metadata, skills: './' + platform + '/skills/' }
@@ -66,8 +77,10 @@ for (const name of plugins) {
       emit(dir + '/claude/skills/memory-lint/scripts/check.mjs',
         '// Generated from common/memory-lint.mjs by scripts/generate.mjs.\n' + checker + '\nrunCheck()\n')
     }
-    emit(dir + '/claude' + path, claude.skill(name, skill, text) + portable)
-    emit(dir + '/codex' + path, codex.skill(name, skill, text) + fallback)
+    emit(dir + '/claude' + path, claude.skill(name, skill, text) + portable +
+      guideRule(skill, 'run `node "${CLAUDE_PLUGIN_ROOT}/common/ensure-readme.mjs"`'))
+    emit(dir + '/codex' + path, codex.skill(name, skill, text) + fallback +
+      guideRule(skill, 'use Node with the absolute path to `../../../common/ensure-readme.mjs` resolved from this SKILL.md'))
   }
 }
 emit('.claude-plugin/marketplace.json', {

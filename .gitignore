@@ -1,4 +1,5 @@
 .DS_Store
 node_modules/
 .agents/marketing/
+/.u13/
 /dist/

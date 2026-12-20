@@ -1,6 +1,6 @@
 # Brief template
 
-Path: `.u13/brief/<YYYY-MM-DD>-<slug>.md` (slug: lowercase ASCII letters, digits and hyphens only). Create the draft after the first analysis and update it every round, so an interrupted session can resume.
+Path: `.u13/briefs/<YYYY-MM-DD>-<slug>.md` (slug: lowercase ASCII letters, digits and hyphens only). Create the draft after the first analysis and update it every round, so an interrupted session can resume.
 
 ```markdown
 # <Idea name>

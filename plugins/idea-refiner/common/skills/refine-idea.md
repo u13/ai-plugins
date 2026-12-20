@@ -4,7 +4,7 @@ Turn a rough idea into a brief where nothing important is unclear, so planning a
 
 ## 0. Setup
 - Read `.u13/config.md` if it exists (`language`). Read project context if there is any: project instructions, README, `.u13/memory/STATUS.md`, active `DECISIONS.md` entries for the area.
-- If `.u13/brief/` has a draft for this idea, resume it instead of starting over.
+- Resume the matching draft in `.u13/briefs/`. Also check the former `.u13/brief/` folder. If only the old folder has the draft, move just that file to `.u13/briefs/` on the next save, keeping its filename. If drafts conflict, ask which to continue and never overwrite another draft.
 - Talk to the user in their language. Write the brief in `language` from the config, or in the language the user writes in if it is not set, because the user has to read and confirm it.
 
 ## 1. Capture
@@ -19,6 +19,8 @@ The idea belongs to the user, so there is no autopilot mode and no config switch
 "You decide" does not count as agreement for anything that defines the idea itself: what it is, for whom, its main promise; pricing and business model; public naming, copy and positioning; security, privacy and legal matters; hard-to-reverse choices; real credentials or paid services. For those, give a recommendation, mark it `proposed`, and ask for an explicit confirmation. It stays open until the user confirms.
 
 ## 3. Rounds - repeat until ready
+Save the draft after the first analysis, before asking questions. Update the same file each round.
+
 Each round:
 1. **Analyse.** Start `challenger` (always in round 1; later when answers changed something material). Give it the brief draft path, what is confirmed, and the goal. It returns gaps, contradictions, risks (including demand, business model, UX and reaching users), alternatives (including "simpler first version", "reuse or buy", "do not build") and ranked questions with options and a recommendation. If unavailable, read `agents/challenger.md` and disclose that you did this analysis yourself.
 2. **Ask - one batch.** The most impactful questions first, about 5 and never more than 7. Each one says why it matters, gives options and a recommendation, so "as recommended" is a valid answer. Do not ask what you can read from the project files or look up yourself. Use a numbered list when the questions or choices do not fit the interactive controls. Add "Discuss" and "You decide" as options (see section 2).
@@ -36,7 +38,7 @@ When everything is agreed (readiness conditions 1-3), run the stress-test automa
 When every readiness condition holds, show a one-screen summary (what is built, for whom, in/out, key decisions, top risks, parked items, and the minor stress-test notes as a separate list) and ask: "Is this exactly what you want built?" Set `Status: ready` only after a clear yes. A change request sends you back into a round.
 
 ## 6. Hand off
-- Save the final brief at `.u13/brief/<YYYY-MM-DD>-<slug>.md` (slug: 2-5 words, lowercase ASCII letters, digits and hyphens only).
+- Finalize the same draft at `.u13/briefs/<YYYY-MM-DD>-<slug>.md` (slug: 2-5 words, lowercase ASCII letters, digits and hyphens only).
 - If `project-memory` is installed, run `memory-update`: decisions (the ones the user handed to the AI are tagged `[delegated]`) and parked items.
 - Point to the next step. If `task-planner` is installed: suggest the `plan-task` skill with the saved brief as confirmed requirements and offer to start it now. Otherwise say the next step is splitting the brief into tasks, and that the brief is self-contained for any agent.
 

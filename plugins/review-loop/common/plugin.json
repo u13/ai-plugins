@@ -6,7 +6,7 @@
     "quality",
     "subagents"
   ],
-  "version": "0.2.2",
+  "version": "0.2.3",
   "skills": {
     "change-workflow": "Start before each requested edit to code, tests, configuration or docs, including follow-ups. Choose review depth by risk, implement, verify and report.",
     "preflight": "Pre-implementation review of a planned change (plan file, prompt or description)",

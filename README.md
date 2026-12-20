@@ -182,9 +182,11 @@ The decision and its reason stay with the project. The planner can read them bef
 
 The plugins create notes as you work. Installing them alone creates no project files. Notes are ordinary Markdown files in the project’s `.u13/` folder. You can read, edit and version them alongside the code.
 
+The first time a plugin saves notes or settings, it adds **`.u13/README.md`** with a guide to the folder and what to share with teammates. Existing projects get the guide on the next save. You can customize it. The plugins never overwrite it.
+
 | Location | When it changes | What you’ll find |
 |---|---|---|
-| `.u13/brief/` | After the first analysis and each round of questions | One brief per idea, including scope, risks, decisions and the smallest useful release. Drafts can be resumed. |
+| `.u13/briefs/` | After the first analysis and each round of questions | One brief per idea, including scope, risks, decisions and the smallest useful release. Drafts can be resumed. |
 | `.u13/plans/` | When a larger task is planned and as each step finishes | Tasks, dependencies, acceptance checklists, progress and changed files. |
 | `.u13/memory/` | When progress or blockers change, you settle a decision, defer work or learn a costly lesson | Current status, active decisions, backlog, milestones and lessons. The [memory guide](plugins/project-memory/README.md#what-gets-recorded) shows examples. |
 | `.u13/config.md` | When you set project preferences or Claude Code saves your choice of decision model | Optional settings for this project. |

@@ -113,7 +113,7 @@ $project-memory:memory-update Save where we stopped. The editor works, but Copy 
 /project-memory:memory-update Save where we stopped. The editor works, but Copy still uses the original text. Start there next time.
 ```
 
-The skill edits only `.u13/memory/`. To share context with teammates or work on another computer, include the notes you want to share when you sync the project. Keep credentials and sensitive client details out of them.
+The skill saves notes in `.u13/memory/` and adds a guide at `.u13/README.md` if it’s missing. To share context with teammates or work on another computer, include the notes you want to share when you sync the project. Keep credentials and sensitive client details out of them.
 
 ## Import existing notes
 

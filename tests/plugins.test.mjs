@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { createInterface } from 'node:readline'
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -98,6 +98,63 @@ function fixture(t) {
   const cli = (action, ...names) => run(process.execPath, join(root, 'scripts/cli.mjs'), action, 'codex', '--local', ...names)
   return { home, root, run, cli, env }
 }
+
+test('only writing skills reference the bundled project guide helper in both clients', () => {
+  const writers = ['memory-init', 'memory-update', 'refine-idea', 'plan-task', 'change-workflow']
+  for (const plugin of plugins) {
+    const dir = join(repo, 'plugins', plugin)
+    for (const platform of ['claude', 'codex']) {
+      const base = join(dir, platform, 'skills')
+      for (const name of readdirSync(base)) {
+        const skill = read(join(base, name, 'SKILL.md'))
+        if (!writers.includes(name)) {
+          assert.doesNotMatch(skill, /ensure-readme/)
+          continue
+        }
+        const path = platform === 'claude' ? '${CLAUDE_PLUGIN_ROOT}' : '../../..'
+        assert.ok(skill.includes(path + '/common/ensure-readme.mjs'), platform + '/' + name)
+      }
+    }
+  }
+})
+
+test('each standalone plugin can create the same guide and preserves project edits', t => {
+  const { root, run } = fixture(t)
+  const folder = join(dirname(root), '.u13')
+  const guide = join(folder, 'README.md')
+  let template
+  for (const plugin of plugins) {
+    const helper = join(root, 'plugins', plugin, 'common/ensure-readme.mjs')
+    run(process.execPath, helper)
+    assert.ok(!existsSync(folder))
+    mkdirSync(folder)
+    writeFileSync(join(folder, 'config.md'), 'personal settings')
+    run(process.execPath, helper)
+    template ??= read(guide)
+    assert.equal(read(guide), template)
+    for (const entry of ['briefs/', 'plans/', 'memory/STATUS.md', 'config.md', 'What to commit'])
+      assert.ok(template.includes(entry))
+    writeFileSync(guide, 'team notes')
+    run(process.execPath, helper)
+    assert.equal(read(guide), 'team notes')
+    assert.equal(read(join(folder, 'config.md')), 'personal settings')
+    rmSync(folder, { recursive: true, maxRetries: 5, retryDelay: 100 })
+  }
+  const target = join(root, 'elsewhere')
+  mkdirSync(target)
+  symlinkSync(target, folder, 'junction')
+  run(process.execPath, join(root, 'plugins/idea-refiner/common/ensure-readme.mjs'))
+  assert.deepEqual(readdirSync(target), [])
+})
+
+test('idea refinement uses briefs for drafts and handoff, with legacy discovery', () => {
+  const dir = join(repo, 'plugins/idea-refiner/common')
+  const skill = read(join(dir, 'skills/refine-idea.md'))
+  const path = '.u13/briefs/<YYYY-MM-DD>-<slug>.md'
+  assert.ok(skill.includes(path))
+  assert.ok(read(join(dir, 'references/brief-template.md')).includes(path))
+  assert.ok(skill.includes('.u13/brief/'))
+})
 
 test('memory-lint retains a read-only manual review when only the skill is visible', () => {
   const dir = join(repo, 'plugins/project-memory')
