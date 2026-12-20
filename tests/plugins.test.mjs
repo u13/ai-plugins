@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
+import { once } from 'node:events'
 import { createInterface } from 'node:readline'
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -81,7 +82,7 @@ test('native entry points resolve one shared implementation', () => {
 
 function fixture(t) {
   const tmp = mkdtempSync(join(tmpdir(), 'u13 plugins '))
-  t.after(() => rmSync(tmp, { recursive: true, force: true }))
+  t.after(() => rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }))
   const root = join(tmp, 'checkout')
   const home = join(tmp, 'codex')
   for (const folder of ['plugins', 'scripts', '.agents/plugins', '.claude-plugin'])
@@ -197,6 +198,8 @@ test('ordinary prompts load shared instructions without editing the project', t 
 async function codexHooks({ home, env }) {
   const [bin, ...args] = command('codex')
   const server = spawn(bin, [...args, 'app-server', '--listen', 'stdio://'], { cwd: home, env, timeout: 20000 })
+  const closed = once(server, 'close')
+  server.stderr.resume()
   const send = (id, method, params) => server.stdin.write(JSON.stringify({ id, method, params }) + '\n')
   try {
     send(1, 'initialize', { clientInfo: { name: 'tests', version: '1' }, capabilities: { experimentalApi: true } })
@@ -212,7 +215,10 @@ async function codexHooks({ home, env }) {
     }
     assert.fail('No hooks/list response')
   } finally {
+    // Windows keeps the fixture locked until the server exits and its pipes close.
     server.stdin.end()
+    server.stdout.resume()
+    await closed
   }
 }
 
