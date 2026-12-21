@@ -72,10 +72,13 @@ The skill saves short notes when something affects future work. It skips ordinar
 | You make a decision that affects future work | `DECISIONS.md` | A short entry with a stable ID and a reason when useful. |
 | You change your mind | `DECISIONS.archive.md` | The previous decision moves here with a reference to its replacement. |
 | You defer an idea or a review finding | `BACKLOG.md` | An action and priority. P0 blocks release, P1 is next up and P2 can wait. |
+| You finish or drop a backlog item | `BACKLOG.archive.md` | The original item, its ID, any detail link and the date it was completed or dropped. |
 | You finish a milestone | `HISTORY.md` | A dated record of the result. |
 | You verify the cause of a costly, risky or recurring problem | `LESSONS.md` | When to watch for it and what to do next time. |
 
-Longer explanations go in `decisions/` or `lessons/` when needed. That keeps the current status short even on a project you’ve worked on for years.
+**Backlog IDs stay with the work.** Suppose B-042 is a bug with several steps to reproduce. The assistant keeps a short action in `BACKLOG.md` and saves the steps in `backlog/B-042.md`. When you fix the bug, the entry moves to `BACKLOG.archive.md` and the link still works. If it comes back, the new item gets a fresh ID and refers to B-042.
+
+Longer decision explanations go in `decisions/` and lesson details go in `lessons/`. You can open them when you need the full story.
 
 ## Check project memory
 
@@ -86,6 +89,8 @@ The main assistant collects decisions and deferred work from other agents and wr
 | What the checker finds | What to do |
 |---|---|
 | An ID appears twice, a decision was rewritten or removed, or an entry has invalid fields | Restore the original decision, give a replacement its own ID or correct the entry format. |
+| A backlog item disappeared or a closed ID was reused | Restore the original item, archive it if closed and give new work an ID above the highest active or archived number. |
+| A backlog file is in `decisions/` | Check which item it belongs to, move it to `backlog/` and update its link. Keep both files if the destination already exists. |
 | A detail link is broken or an entry exceeds 300 characters | Repair the link or move the explanation into a detail file. |
 | Status exceeds 80 lines, active decisions exceed 150 or lessons exceed 60 | Ask the assistant to compact the notes while keeping the history intact. |
 
@@ -93,9 +98,9 @@ To check existing notes after a manual edit or a merge, run **`$project-memory:m
 
 **Using Claude Desktop?** The Claude skill includes its own copy of the checker. If your session can run Node.js and read the skill folder and project files, ask it to check each project separately. Look for a report for each project, including whether the checker could compare decisions with Git. [Check client compatibility](../../README.md#compatibility).
 
-If the checker can’t run, the assistant can do a **manual review** of visible notes. A project marked **Not checked** needs files. Attach the relevant Markdown files from `.u13/memory/` or paste a redacted excerpt. Include both `DECISIONS.md` and `DECISIONS.archive.md` to check duplicate IDs, and an earlier copy to check rewritten decisions. A manual review doesn’t monitor your local project or save changes.
+If the checker can’t run, the assistant can do a **manual review** of visible notes. A project marked **Not checked** needs files. Attach the relevant Markdown files from `.u13/memory/` or paste a redacted excerpt. Include each index and its archive to check for duplicate IDs. Include an earlier copy to check for rewritten decisions or missing backlog items. A manual review doesn’t monitor your local project or save changes.
 
-Automatic checks compare memory before and after supported edits, even without Git. They temporarily store IDs and fingerprints in local plugin data. The manual check compares decisions with the latest Git commit when available. Without an earlier version, it can check the current files but cannot reconstruct past edits.
+Automatic checks compare memory before and after supported edits, even without Git. They temporarily store IDs and fingerprints in local plugin data. The manual check compares decisions and backlog entries with the latest Git commit when available. Without an earlier version, it can check the current files but cannot reconstruct past edits.
 
 ## Save a specific stopping point
 

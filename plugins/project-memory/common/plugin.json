@@ -7,11 +7,11 @@
     "backlog",
     "lessons"
   ],
-  "version": "0.4.2",
+  "version": "0.5.0",
   "skills": {
     "memory-init": "Optional. Migrate existing notes or decision logs into the short ID format in .u13/memory, or create the memory folder up front. Not required - the memory-update skill creates the folder itself the first time it writes.",
     "memory-update": "Keep project memory current as work progresses. Save new decisions, completed steps, partial progress, blockers, deferred work and significant lessons in .u13/memory. Skip unchanged state and read-only requests.",
-    "memory-lint": "Check project memory without editing it. Report malformed entries, duplicate IDs, changed decisions, broken links and oversized indexes."
+    "memory-lint": "Check project memory without editing it. Report malformed entries, duplicate or reused IDs, lost backlog items, changed decisions, broken links and oversized indexes."
   },
   "agents": {}
 }

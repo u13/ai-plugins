@@ -191,7 +191,7 @@ The first time a plugin saves notes or settings, it adds **`.u13/README.md`** wi
 | `.u13/memory/` | When progress or blockers change, you settle a decision, defer work or learn a costly lesson | Current status, active decisions, backlog, milestones and lessons. The [memory guide](plugins/project-memory/README.md#what-gets-recorded) shows examples. |
 | `.u13/config.md` | When you set project preferences or Claude Code saves your choice of decision model | Optional settings for this project. |
 
-`review-loop` reports in the conversation. The finisher sends decisions and deferred work to the main assistant, which updates project memory once. [Automatic memory checks](plugins/project-memory/README.md#check-project-memory) flag duplicate IDs, overwritten decisions and notes that are getting too long.
+`review-loop` reports in the conversation. The finisher sends decisions and deferred work to the main assistant, which updates project memory once. Completed and dropped backlog items keep their IDs in the archive. [Automatic memory checks](plugins/project-memory/README.md#check-project-memory) flag reused IDs, missing items, overwritten decisions and notes that are getting too long.
 
 Review `.u13/` before sharing it with your team. Keep credentials and sensitive client information out of project notes.
 

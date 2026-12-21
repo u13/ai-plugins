@@ -10,6 +10,8 @@ import { checkMemory, readMemory, report } from '../plugins/project-memory/commo
 
 const root = fileURLToPath(new URL('../plugins/project-memory/', import.meta.url))
 const decision = 'D-007 | 2026-12-01 | mail | Keep reminders as drafts.'
+const backlog = 'B-042 | P1 | mail | Retry failed reminders | source: review'
+const closed = backlog + ' [done 2026-12-21]'
 const lesson = 'L-1 | 2026-12-01 | mail | When: Editing. Do: Check queue. Seen: 1 [verified] [risk]'
 const read = file => readFileSync(file, 'utf8')
 
@@ -100,9 +102,76 @@ test('line limits, long Unicode entries and missing detail links produce warning
   assert.deepEqual(check(), [])
 })
 
+test('active backlog items can change priority and close, but closed IDs stay reserved', t => {
+  const { cwd } = project(t)
+  const active = { 'BACKLOG.md': backlog }
+  const archive = { 'BACKLOG.archive.md': closed }
+  const before = checkMemory(cwd, active).snapshot.entries
+  const after = checkMemory(cwd, archive, before)
+  assert.deepEqual(after.issues, [])
+  assert.deepEqual(checkMemory(cwd, { 'BACKLOG.md': backlog.replace('P1', 'P2') }, before).issues, [])
+  assert.deepEqual(checkMemory(cwd, { 'BACKLOG.archive.md': closed.replace('done', 'dropped') }, before).issues, [])
+  for (const invalid of [backlog, closed.replace('12-21', '02-30')])
+    assert.match(report(checkMemory(cwd, { 'BACKLOG.archive.md': invalid }).issues), /End archived/)
+  assert.match(report(checkMemory(cwd, { 'BACKLOG.md': closed }).issues), /Move closed/)
+  assert.match(report(checkMemory(cwd, {}, before).issues), /B-42 disappeared/)
+  const check = indexes => report(checkMemory(cwd, indexes, after.snapshot.entries).issues)
+  assert.equal(check({ ...archive, 'BACKLOG.md': backlog.replace('042', '043') + ' (follow-up to B-042)' }), '')
+  assert.match(check({ ...archive, 'BACKLOG.md': backlog.replace('042', '42') }), /Duplicate B-42/)
+  assert.match(check({ ...archive, 'BACKLOG.md': backlog.replace('042', '9') }), /above B-42/)
+  assert.match(check(active), /reused/)
+  assert.match(check({ 'BACKLOG.archive.md': closed.replace('Retry', 'Cancel') }), /archive entry changed/)
+  assert.match(check({}), /B-42 disappeared/)
+})
+
+test('backlog details stay linked through archival and misplaced or mismatched files are flagged', t => {
+  const { cwd, dir, write } = project(t)
+  write('BACKLOG.md', backlog + ' -> backlog/B-042.md')
+  const check = () => report(checkMemory(cwd, readMemory(cwd)).issues)
+  assert.match(check(), /Expected backlog\/B-042.md/)
+  for (const folder of ['decisions', 'backlog']) mkdirSync(join(dir, folder))
+  write('backlog/B-042.md', 'Steps')
+  assert.equal(check(), '')
+  write('BACKLOG.md', '')
+  write('BACKLOG.archive.md', backlog + ' -> backlog/B-042.md [done 2026-12-21]')
+  assert.equal(check(), '')
+  const misplaced = checkMemory(cwd, {
+    'BACKLOG.archive.md': backlog + ' -> decisions/B-042.md [done 2026-12-21]',
+  }).snapshot.entries
+  assert.deepEqual(checkMemory(cwd, readMemory(cwd), misplaced).issues, [])
+  write('BACKLOG.archive.md', backlog.replace('042', '043') + ' -> backlog/B-042.md [done 2026-12-21]')
+  assert.match(check(), /Expected backlog\/B-043.md/)
+  assert.match(check(), /No matching active or archived/)
+  write('decisions/B-043.md', 'Old notes')
+  write('BACKLOG.archive.md', '')
+  write('BACKLOG.md', backlog.replace('042', '043') + ' -> decisions/B-043.md')
+  assert.match(check(), /Misplaced backlog detail/)
+  assert.match(check(), /Expected backlog\/B-043.md/)
+})
+
+test('backlog hooks allow archival, catch reuse and allow restoring the archive without Git', t => {
+  const { write, hook, data } = project(t)
+  const change = (active, archived) => {
+    const input = { tool_input: { command: '*** Update File: .u13/memory/BACKLOG.md\n*** Update File: .u13/memory/BACKLOG.archive.md' } }
+    hook('PreToolUse', 'apply_patch', input)
+    write('BACKLOG.md', active)
+    write('BACKLOG.archive.md', archived)
+    return hook('PostToolUse', 'apply_patch', input)?.additionalContext
+  }
+  write('BACKLOG.md', backlog)
+  assert.match(change('', ''), /disappeared/)
+  assert.match(change(backlog.replace('Retry failed reminders', 'Unrelated work'), ''), /reused/)
+  assert.equal(change('', closed), undefined)
+  assert.match(change(backlog, ''), /reused/)
+  assert.equal(change('', closed), undefined)
+  assert.match(change(backlog.replace('042', '009'), closed), /fills a gap/)
+  assert.equal(change(backlog.replace('042', '043'), closed), undefined)
+  assert.deepEqual(readdirSync(join(data, 'memory-checks')), [])
+})
+
 test('archive moves and grouping preserve history while rewrites and deletions fail', t => {
   const { cwd } = project(t)
-  const before = checkMemory(cwd, { 'DECISIONS.md': decision }).snapshot.decisions
+  const before = checkMemory(cwd, { 'DECISIONS.md': decision }).snapshot.entries
   const compare = indexes => report(checkMemory(cwd, indexes, before).issues)
   assert.equal(compare({ 'DECISIONS.md': '## mail\n' + decision }), '')
   const archived = decision + ' [superseded by D-8]'
@@ -190,7 +259,7 @@ test('an archive move in one tool call passes without leaving a snapshot', t => 
   assert.deepEqual(readdirSync(join(data, 'memory-checks')), [])
 })
 
-test('manual lint compares tracked decisions with HEAD in an isolated Git fixture', t => {
+test('manual lint compares tracked decisions and backlog with HEAD in an isolated Git fixture', t => {
   const { cwd, write, manual } = project(t)
   // Git for Windows rejects Node's null device as a configuration file.
   const globalConfig = join(cwd, 'empty.gitconfig')
@@ -204,7 +273,9 @@ test('manual lint compares tracked decisions with HEAD in an isolated Git fixtur
   }
   git('init', '--quiet')
   write('DECISIONS.md', decision)
-  git('add', '.u13/memory/DECISIONS.md')
+  write('BACKLOG.md', backlog.replace('042', '043'))
+  write('BACKLOG.archive.md', closed)
+  git('add', '.u13/memory')
   git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', 'commit', '-qm', 'Initial decision')
   write('DECISIONS.md', decision.replace('Keep', 'Remove'))
   const result = manual()
@@ -213,4 +284,10 @@ test('manual lint compares tracked decisions with HEAD in an isolated Git fixtur
   write('DECISIONS.md', '')
   write('DECISIONS.archive.md', decision + ' [obsolete: feature removed]')
   assert.equal(manual().status, 0)
+  write('BACKLOG.md', backlog)
+  write('BACKLOG.archive.md', '')
+  const reused = manual()
+  assert.equal(reused.status, 1)
+  assert.match(reused.stdout, /B-42 was reused/)
+  assert.match(reused.stdout, /B-43 disappeared/)
 })

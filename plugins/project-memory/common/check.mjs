@@ -52,12 +52,11 @@ function hook(event, data) {
   if (!previous && !Object.keys(indexes).length) return
   // Retain original hashes across repairs so restoring an entry is not itself a rewrite.
   const originals = readSnapshot(pending)
-  const baseline = { ...previous?.decisions, ...originals }
-  const { issues, snapshot } = checkMemory(cwd, indexes, baseline)
+  const baseline = { ...previous?.entries, ...originals }
+  const { issues, snapshot, unresolved } = checkMemory(cwd, indexes, baseline)
   if (snapshot.fingerprint === previous?.fingerprint) return
-  const unresolved = Object.entries(baseline).filter(([id, digest]) => snapshot.decisions[id] !== digest)
-  if (unresolved.length) {
-    writeFileSync(path, JSON.stringify(Object.fromEntries(unresolved)), { flag: 'wx', mode: 0o600 })
+  if (Object.keys(unresolved).length) {
+    writeFileSync(path, JSON.stringify(unresolved), { flag: 'wx', mode: 0o600 })
     renameSync(path, pending)
   } else if (originals) remove(pending)
   if (agent_id) issues.unshift({ level: 'error', at: '.u13/memory', message: 'A subagent changed memory. Report this to the main agent.' })

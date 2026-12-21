@@ -1,7 +1,7 @@
 // Generated from common/memory-lint.mjs by scripts/generate.mjs.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { lstatSync, readFileSync } from 'node:fs'
+import { lstatSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const files = {
@@ -9,6 +9,7 @@ const files = {
   'DECISIONS.md': { prefix: 'D', limit: 150 },
   'DECISIONS.archive.md': { prefix: 'D' },
   'BACKLOG.md': { prefix: 'B' },
+  'BACKLOG.archive.md': { prefix: 'B' },
   'HISTORY.md': { prefix: 'M' },
   'LESSONS.md': { prefix: 'L', limit: 60 },
   'LESSONS.archive.md': { prefix: 'L' },
@@ -55,20 +56,50 @@ function validEntry(prefix, fields) {
   return /^When: .+ Do: .+ Seen: [1-9]\d* \[verified\] \[(cost|silent|risk|repeat)\]/.test(fourth)
 }
 
-function detailExists(cwd, path, prefix) {
+const folders = { D: 'decisions', B: 'backlog', L: 'lessons' }
+
+function detailExists(cwd, path, prefix, id) {
   const parts = path.split('/')
-  const folder = prefix === 'D' ? 'decisions' : 'lessons'
+  const folder = folders[prefix]
   if (parts.length !== 2 || parts[0] !== folder || !/^[\w-]+\.md$/.test(parts[1])) return false
+  if (prefix === 'B' && parts[1] !== id + '.md') return false
   const dir = join(cwd, '.u13/memory', folder)
   return stat(dir)?.isDirectory() && stat(join(dir, parts[1]))?.isFile()
 }
 
-// Only fingerprints and numeric IDs are needed to compare two versions.
+// Include stray files in the fingerprint so a file-only edit can trigger feedback.
+function checkBacklogFiles(cwd, linked, issue, details) {
+  for (const folder of ['backlog', 'decisions']) {
+    const dir = join(cwd, '.u13/memory', folder)
+    if (!stat(dir)?.isDirectory()) continue
+    for (const name of readdirSync(dir)) {
+      if (!/^B-\d+\.md$/.test(name)) continue
+      const path = folder + '/' + name
+      details.push(path)
+      if (folder === 'decisions') issue('warning', path, 'Misplaced backlog detail. Use backlog/' + name + '.')
+      else if (!linked.has(path)) issue('warning', path, 'No matching active or archived backlog link. Reserve this ID.')
+    }
+  }
+}
+
+// Allow correcting the old folder without treating that repair as an archive rewrite.
+const backlogHash = line => hash(line.replace(/ -> decisions\/(B-\d+\.md)(?=\s|$)/, ' -> backlog/$1'))
+
+// Active backlog items can change. Archived items and decisions retain their fingerprints.
 export function checkMemory(cwd, indexes, previous = {}) {
   const issues = []
-  const decisions = {}
+  const entries = {}
+  const unresolved = {}
   const seen = new Map()
+  const backlogBodies = new Map()
   const details = []
+  const linked = new Set()
+  let highest = 0n
+  for (const [id, value] of Object.entries(previous)) {
+    if (!id.startsWith('B-') || value === 'unused') continue
+    const n = BigInt(id.slice(2))
+    if (n > highest) highest = n
+  }
   const issue = (level, at, message) => issues.push({ level, at, message })
   for (const [file, text] of Object.entries(indexes)) {
     const { prefix, limit } = files[file]
@@ -94,25 +125,54 @@ export function checkMemory(cwd, indexes, previous = {}) {
         // Moving a decision may append an archive marker, never change the original text.
         const body = file.endsWith('.archive.md')
           ? line.replace(/\s+\[(?:superseded by D-\d+|obsolete: [^\]]+)\]$/, '') : line
-        const digest = hash(body)
-        if (previous[id] && previous[id] !== digest)
-          issue('error', at, id + ' was rewritten. Restore the original and supersede it with a new ID.')
-        decisions[id] ??= digest
+        entries[id] ??= hash(body)
       }
-      if (prefix === 'D' || prefix === 'L') {
+      if (prefix === 'B') {
+        const archived = file === 'BACKLOG.archive.md'
+        const marker = line.match(/\s+\[(?:done|dropped) ([^\]]+)\]$/)
+        const closed = archived && marker && validDate(marker[1])
+        if (archived && !closed)
+          issue('error', at, 'End archived ' + id + ' with [done YYYY-MM-DD] or [dropped YYYY-MM-DD].')
+        if (!archived && marker) issue('error', at, 'Move closed ' + id + ' to BACKLOG.archive.md.')
+        if (!archived && (!previous[id] || previous[id] === 'unused') && BigInt(match[2]) <= highest) {
+          issue('error', at, id + ' fills a gap. Assign new backlog IDs above B-' + highest + '.')
+          // A repair may renumber this newly introduced item without archiving it.
+          unresolved[id] = 'unused'
+        }
+        const body = backlogHash(closed ? line.slice(0, marker.index) : line)
+        backlogBodies.set(id, body)
+        entries[id] ??= closed ? backlogHash(line) : 'active:' + body
+      }
+      if (folders[prefix]) {
         // Arrows also describe transitions in plain prose. Only validate detail links.
-        for (const [, path] of line.matchAll(/\s->\s*((?:decisions|lessons)\/\S*)/g)) {
-          const exists = Boolean(detailExists(cwd, path, prefix))
+        for (const [, path] of line.matchAll(/\s->\s*((?:decisions|backlog|lessons)\/\S*)/g)) {
+          const exists = Boolean(detailExists(cwd, path, prefix, fields[0]))
+          if (exists && prefix === 'B') linked.add(path)
           details.push(exists)
-          if (!exists) issue('warning', at, 'Missing or invalid detail file for ' + id + '.')
+          if (!exists) issue('warning', at, 'Missing or invalid detail file for ' + id + '.' +
+            (prefix === 'B' ? ' Expected backlog/' + fields[0] + '.md.' : ''))
         }
       }
     }
   }
-  for (const id of Object.keys(previous)) {
-    if (!decisions[id]) issue('error', 'DECISIONS.md', id + ' disappeared. Preserve the original in the archive.')
+  checkBacklogFiles(cwd, linked, issue, details)
+  const fingerprint = hash(JSON.stringify([indexes, details]))
+  for (const [id, value] of Object.entries(previous)) {
+    if (value === 'unused' || entries[id] === value) continue
+    // Once an open item disappears, keep its original fingerprint until it is restored
+    // or archived. A different item under that number is not a repair.
+    if (value.startsWith('active:') && entries[id]) continue
+    if (value.startsWith('missing:') && backlogBodies.get(id) === value.slice('missing:'.length)) continue
+    unresolved[id] = value.replace(/^active:/, 'missing:')
+    if (id.startsWith('B-')) {
+      issue('error', seen.get(id) || 'BACKLOG.archive.md', id + (entries[id]
+        ? ' was reused or its archive entry changed. Restore the archive and use a fresh ID for new work.'
+        : ' disappeared. Preserve the item in BACKLOG.archive.md.'))
+    } else if (entries[id]) {
+      issue('error', seen.get(id), id + ' was rewritten. Restore the original and supersede it with a new ID.')
+    } else issue('error', 'DECISIONS.md', id + ' disappeared. Preserve the original in the archive.')
   }
-  return { issues, snapshot: { decisions, fingerprint: hash(JSON.stringify([indexes, details])) } }
+  return { issues, unresolved, snapshot: { entries, fingerprint } }
 }
 
 export function report(issues, max = 20) {
@@ -124,16 +184,16 @@ export function report(issues, max = 20) {
 function manual(cwd) {
   const indexes = readMemory(cwd)
   const head = {}
-  for (const file of ['DECISIONS.md', 'DECISIONS.archive.md']) {
+  for (const file of ['DECISIONS.md', 'DECISIONS.archive.md', 'BACKLOG.md', 'BACKLOG.archive.md']) {
     try {
       head[file] = execFileSync('git', ['--no-pager', 'show', 'HEAD:./.u13/memory/' + file],
         { cwd, encoding: 'utf8', stdio: 'pipe', maxBuffer: 4194304, timeout: 3000 })
     } catch { /* No Git, commit or tracked index. Structural checks still work. */ }
   }
-  const previous = checkMemory(cwd, head).snapshot.decisions
+  const previous = checkMemory(cwd, head).snapshot.entries
   const { issues } = checkMemory(cwd, indexes, previous)
-  console.log(Object.keys(head).length ? 'Compared decisions with available files in HEAD.' :
-    'No committed decision baseline available. Checked current files only.')
+  console.log(Object.keys(head).length ? 'Compared with HEAD: ' + Object.keys(head).join(', ') + '.' :
+    'No committed decision or backlog baseline available. Checked current files only.')
   console.log(report(issues, Infinity) || (Object.keys(indexes).length ? 'No memory issues found.' : 'No memory indexes found.'))
   if (issues.some(issue => issue.level === 'error')) process.exitCode = 1
 }

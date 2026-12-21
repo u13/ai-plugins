@@ -58,10 +58,20 @@ M-12 | 2026-10-27 | Billing page shipped
 ```
 # Backlog
 B-07 | P1 | billing | Retention cron for expired uploads | source: review of T-2
-B-08 | P2 | ui | Empty state on results page | source: code-reviewer NIT
+B-08 | P2 | ui | Empty state on results page | source: code-reviewer NIT -> backlog/B-08.md
 ```
 
-Priorities: `P0` blocks release, `P1` next up, `P2` someday. Remove a line when done and, if worth remembering, add a milestone line in HISTORY.md.
+`P0` blocks release, `P1` is next up and `P2` can wait. Put long descriptions in `backlog/B-<n>.md` using the exact ID from the line. Keep the action and priority in the index. Include context, steps to reproduce and acceptance criteria in the detail file when useful.
+
+## BACKLOG.archive.md
+
+```
+# Archived backlog
+B-05 | P1 | mail | Retry failed reminders -> backlog/B-05.md [done 2026-12-20]
+B-06 | P2 | ui | Add a print view [dropped 2026-12-21]
+```
+
+Move the original line here with a dated outcome when work is completed or dropped. Preserve the ID, source, link and detail file. Keep archived entries unchanged. Assign the next number above the highest B-ID in both indexes and any existing backlog detail files. Never fill gaps or reuse numbers, even with different zero padding. Reopened work gets a new ID with a reference to the old one.
 
 ## LESSONS.md (serious lessons only)
 
