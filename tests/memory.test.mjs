@@ -56,6 +56,26 @@ test('existing entries and references are distinct from ID definitions', t => {
   assert.deepEqual(issues, [])
 })
 
+test('the memory templates allow several archived items per milestone and routine work without one', t => {
+  const { cwd, dir, write } = project(t)
+  const format = read(join(root, 'common/references/format.md'))
+  const indexes = {}
+  for (const file of ['STATUS.md', 'HISTORY.md', 'BACKLOG.md', 'BACKLOG.archive.md']) {
+    const section = format.split('## ' + file)[1]
+    indexes[file] = section.split('```')[1].trim()
+  }
+  mkdirSync(join(dir, 'backlog'), { recursive: true })
+  for (const [, path] of Object.values(indexes).join('\n').matchAll(/-> (backlog\/B-\d+\.md)/g))
+    write(path, 'Example details')
+  assert.deepEqual(checkMemory(cwd, indexes).issues, [])
+  const history = indexes['HISTORY.md']
+  const archived = indexes['BACKLOG.archive.md']
+  assert.match(history, /^M-\d+ .*\(B-\d+, B-\d+\)$/m)
+  assert.match(history, /^M-\d+ (?!.*B-).*$/m)
+  assert.match(archived, /^B-09 .*\[done /m)
+  assert.doesNotMatch(history, /B-09\b/)
+})
+
 test('legacy undated decisions and prose arrows do not hide genuine broken links', t => {
   const { cwd } = project(t)
   const indexes = {

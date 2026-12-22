@@ -73,12 +73,24 @@ The skill saves short notes when something affects future work. It skips ordinar
 | You change your mind | `DECISIONS.archive.md` | The previous decision moves here with a reference to its replacement. |
 | You defer an idea or a review finding | `BACKLOG.md` | An action and priority. P0 blocks release, P1 is next up and P2 can wait. |
 | You finish or drop a backlog item | `BACKLOG.archive.md` | The original item, its ID, any detail link and the date it was completed or dropped. |
-| You finish a milestone | `HISTORY.md` | A dated record of the result. |
+| You ship a release, deliver a major feature or finish a migration | `HISTORY.md` | One dated milestone per significant outcome. |
 | You verify the cause of a costly, risky or recurring problem | `LESSONS.md` | When to watch for it and what to do next time. |
 
-**Backlog IDs stay with the work.** Suppose B-042 is a bug with several steps to reproduce. The assistant keeps a short action in `BACKLOG.md` and saves the steps in `backlog/B-042.md`. When you fix the bug, the entry moves to `BACKLOG.archive.md` and the link still works. If it comes back, the new item gets a fresh ID and refers to B-042.
+**Backlog IDs stay with the work.** Suppose B-042 is the bug where Copy ignores your edits. The assistant keeps a short action in `BACKLOG.md` and saves the steps to reproduce it in `backlog/B-042.md`. When you fix the bug, the entry moves to `BACKLOG.archive.md` and the link still works. If it comes back, the new item gets a fresh ID and refers to B-042.
 
 Longer decision explanations go in `decisions/` and lesson details go in `lessons/`. You can open them when you need the full story.
+
+### What belongs in history?
+
+Open `HISTORY.md` to see **what changed for the project**. Open `BACKLOG.archive.md` to find out **what happened to a particular task**.
+
+Suppose you finish the reminder editor (B-041), fix Copy (B-042) and align the toolbar buttons (B-043). All three items move to the archive. Together, the editor and Copy fix let freelancers use their own wording for reminders. That’s one milestone.
+
+```text
+M-012 | 2026-12-21 | Freelancers can edit and copy payment reminders (B-041, B-042)
+```
+
+The alignment fix can appear in the five recent completions in `STATUS.md`. When it rolls off that list, you can still find B-043 in the archive. Routine maintenance and dropped items stay out of history. A major change can earn a milestone even if it never appeared in the backlog.
 
 ## Check project memory
 

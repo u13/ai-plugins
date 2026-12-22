@@ -28,7 +28,7 @@ Same line format. Superseded lines end with `[superseded by D-<n>]`. Obsolete on
 
 ```
 # Status
-Updated: 2026-10-27
+Updated: 2026-10-28
 
 ## Now
 - T-3 Account page redesign (in progress, 2 of 5 subtasks done)
@@ -40,6 +40,7 @@ Updated: 2026-10-27
 - Waiting for: payment provider answer
 
 ## Last done (latest 5)
+- 2026-10-28 Fixed the invoice total alignment (B-09)
 - 2026-10-27 M-12 Billing page shipped
 ```
 
@@ -47,9 +48,18 @@ Updated: 2026-10-27
 
 ## HISTORY.md (append-only, not read by default)
 
+### Milestone rule
+
+Would someone looking back in six months need this result to understand how the project changed? Record a milestone only for a **verified, significant outcome**. If unsure, keep the progress in `STATUS.md` and skip the history entry.
+
+- A shipped release, a major capability that now works end to end, or a completed migration qualifies. Describe what changed for users or the project. Only claim a release or deployment when verified.
+- Routine fixes, maintenance, refactoring, individual steps, partial work and cancellations stay out of history. Closing a backlog item alone never qualifies.
+- Record one line per outcome, even when several tasks, sessions or backlog items contributed. Check existing history for the same result before assigning an `M-` ID. Reuse its ID when citing it in `STATUS.md`.
+- Append `M-<n> | YYYY-MM-DD | result` with the completion date. Optionally cite contributing `B-` IDs in parentheses. A milestone can stand alone. Always archive each closed backlog item separately under its original ID.
+
 ```
 # History
-M-01 | 2026-07-06 | Auth and onboarding
+M-01 | 2026-07-06 | Users can sign in with Google or Apple (B-01, B-02)
 M-12 | 2026-10-27 | Billing page shipped
 ```
 
@@ -67,6 +77,9 @@ B-08 | P2 | ui | Empty state on results page | source: code-reviewer NIT -> back
 
 ```
 # Archived backlog
+B-01 | P1 | auth | Add Google sign-in [done 2026-07-05]
+B-02 | P1 | auth | Add Apple sign-in [done 2026-07-06]
+B-09 | P2 | billing | Align invoice totals [done 2026-10-28]
 B-05 | P1 | mail | Retry failed reminders -> backlog/B-05.md [done 2026-12-20]
 B-06 | P2 | ui | Add a print view [dropped 2026-12-21]
 ```
