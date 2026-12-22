@@ -5,7 +5,7 @@
     "decisions",
     "tasks"
   ],
-  "version": "0.2.3",
+  "version": "0.2.4",
   "skills": {
     "plan-task": "Use at the start of a larger or unclear task - a feature, an idea, a migration, \"plan this\", \"split this into steps\", \"figure out what to build\". Clarifies the goal, splits it into subtasks, writes a plan file, and hands each subtask to the change workflow. Decisions are made by the user (default) or by a separate decider agent when the user says \"you decide\", \"decide yourself\" or \"ty decydujesz\"."
   },

@@ -195,6 +195,8 @@ The first time a plugin saves notes or settings, it adds **`.u13/README.md`** wi
 
 Review `.u13/` before sharing it with your team. Keep credentials and sensitive client information out of project notes.
 
+On larger projects, [project-memory organizes decisions and backlog by area](plugins/project-memory/README.md#when-the-project-grows). The assistant checks project-wide rules and searches related areas before starting work. Keep your plugins up to date across clients so they can find the same notes.
+
 ## Skill commands
 
 Ask in plain language or use the full skill name below followed by your request. Use the full name when you want a specific workflow. `memory-init` always requires an explicit request.

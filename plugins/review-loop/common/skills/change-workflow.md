@@ -5,7 +5,7 @@ Coordinate each requested change from intent through verification. Start before 
 For a request to review an existing change, follow `skills/review.md`. For a plan check alone, follow `skills/preflight.md`. These modes can reuse setup without starting implementation.
 
 ## 1. Establish scope
-- Read project instructions and optional `.u13/config.md` (see `references/config.md`). If project memory exists, check status and relevant active decisions and lessons.
+- Read project instructions and optional `.u13/config.md` (see `references/config.md`). Follow `references/memory-lookup.md` for project constraints.
 - Take intent from the request, plan or checklist. Identify the acceptance criteria. Separate existing edits from this task using git status and diffs, including staged and new files. Without git, track files created, modified and deleted in the plan or your notes.
 - Pick the level with `references/levels.md`. Give the level and reason in one line. For a tiny edit, include this in the final report.
 

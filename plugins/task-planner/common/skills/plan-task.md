@@ -5,7 +5,7 @@ Turn a task or idea into a clear plan with subtasks, then execute it step by ste
 When another workflow requests delegation only, apply `references/decision-modes.md` and return decisions and escalations. Skip planning and implementation.
 
 ## 1. Intake
-Restate the goal in 1-3 lines. Read project context: instructions, and if present `.u13/memory/STATUS.md`, active `DECISIONS.md` entries for the area, `BACKLOG.md`, `.u13/config.md`.
+Restate the goal in 1-3 lines. Read project instructions and optional `.u13/config.md`. Follow `references/memory-lookup.md` for project constraints.
 
 ## 2. Decision mode
 - **manual** (default): decisions go to the user.

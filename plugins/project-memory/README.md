@@ -80,6 +80,14 @@ The skill saves short notes when something affects future work. It skips ordinar
 
 Longer decision explanations go in `decisions/` and lesson details go in `lessons/`. You can open them when you need the full story.
 
+### When the project grows
+
+Decisions and backlog items start in recording order. Before either file grows past 150 lines, the assistant splits that file by area. You can still open `DECISIONS.md` or `BACKLOG.md` first. Once split, it lists each area, when its file was created and what it covers. New entries go at the end of the relevant area file. Existing IDs and detail links stay the same.
+
+**Global decisions apply across the project.** For example, every screen might need to support translation. The assistant checks those rules on every task. For account deletion, it also checks related areas such as billing and data retention, then searches across active notes for other constraints. A rule stays active until it’s replaced or no longer applies, however old it is.
+
+Before sharing split notes, make sure everyone has [updated the u13 plugins they use](../../README.md#install). Older versions can miss records in area files. If you use chat with attached files, include the area files alongside their index.
+
 ### What belongs in history?
 
 Open `HISTORY.md` to see **what changed for the project**. Open `BACKLOG.archive.md` to find out **what happened to a particular task**.
@@ -104,13 +112,14 @@ The main assistant collects decisions and deferred work from other agents and wr
 | A backlog item disappeared or a closed ID was reused | Restore the original item, archive it if closed and give new work an ID above the highest active or archived number. |
 | A backlog file is in `decisions/` | Check which item it belongs to, move it to `backlog/` and update its link. Keep both files if the destination already exists. |
 | A detail link is broken or an entry exceeds 300 characters | Repair the link or move the explanation into a detail file. |
-| Status exceeds 80 lines, active decisions exceed 150 or lessons exceed 60 | Ask the assistant to compact the notes while keeping the history intact. |
+| An active decision or backlog file exceeds 150 lines | Ask the assistant to split it by area. Keep all active items. |
+| Status exceeds 80 lines or lessons exceed 60 | Ask the assistant to compact the notes while keeping the history intact. |
 
 To check existing notes after a manual edit or a merge, run **`$project-memory:memory-lint`** in Codex or **`/project-memory:memory-lint`** in Claude Code. The check reports issues without changing your notes.
 
 **Using Claude Desktop?** The Claude skill includes its own copy of the checker. If your session can run Node.js and read the skill folder and project files, ask it to check each project separately. Look for a report for each project, including whether the checker could compare decisions with Git. [Check client compatibility](../../README.md#compatibility).
 
-If the checker can’t run, the assistant can do a **manual review** of visible notes. A project marked **Not checked** needs files. Attach the relevant Markdown files from `.u13/memory/` or paste a redacted excerpt. Include each index and its archive to check for duplicate IDs. Include an earlier copy to check for rewritten decisions or missing backlog items. A manual review doesn’t monitor your local project or save changes.
+If the checker can’t run, the assistant can do a **manual review** of visible notes. A project marked **Not checked** needs files. Attach the relevant Markdown files from `.u13/memory/` or paste a redacted excerpt. Include each index, its area files and its archive to check for duplicate IDs. Include an earlier copy to check for rewritten decisions or missing backlog items. A manual review doesn’t monitor your local project or save changes.
 
 Automatic checks compare memory before and after supported edits, even without Git. They temporarily store IDs and fingerprints in local plugin data. The manual check compares decisions and backlog entries with the latest Git commit when available. Without an earlier version, it can check the current files but cannot reconstruct past edits.
 

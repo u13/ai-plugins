@@ -2,22 +2,21 @@
 
 All files are plain Markdown. One entry per line. Fields are separated by ` | `. Aim for at most 300 characters per entry. Use YYYY-MM-DD or `unknown` for an undated imported decision. Preserve existing `n/d` dates on older imports. Examples illustrate the format and must never be copied as project data.
 
-## DECISIONS.md (active decisions only)
+## DECISIONS.md (flat file or active area records)
 
 ```
 # Decisions
 <!-- D-<n> | date | area | decision. Why: reason (optional). Supersedes: D-<n> (optional). [delegated] (optional) -->
 
-## auth
 D-142 | 2026-10-27 | auth | Use hosted auth, no custom login. Why: ready UI, free tier is enough.
-D-150 | 2026-10-28 | payments | Switch payment provider. Supersedes: D-12. [delegated]
-
-## plans
 D-143 | 2026-10-27 | plans | Free plan: 50 generations per month.
+D-150 | 2026-10-28 | payments | Switch payment provider. Supersedes: D-12. [delegated]
+D-151 | 2026-10-28 | global | Store all timestamps in UTC.
 ```
 
 - A decision can be as short as a few words. Preserve the original line and ID when archiving. A changed decision gets a new ID and a `Supersedes:` reference.
-- Group lines under `## area` headers once the file is long.
+- Append at the end in recording order. Leave legacy headings readable. Never insert into groups, reorder old lines or create internal area headings.
+- Use `global` for project-wide decisions as defined in `references/memory-lookup.md`. Both decisions and backlog switch independently to the index format in `references/areas.md` before exceeding 150 lines.
 - A long explanation lives in `decisions/D-<n>.md`; the line ends with `-> decisions/D-<n>.md`.
 
 ## DECISIONS.archive.md
@@ -44,7 +43,7 @@ Updated: 2026-10-28
 - 2026-10-27 M-12 Billing page shipped
 ```
 
-`Now`, `Next`, `Blocked` and the last 5 done items stay around 25-40 lines, so the file does not grow with the age of the project. Anything that is only "someday" belongs in `BACKLOG.md`, not in `Next`.
+`Now`, `Next`, `Blocked` and the last 5 done items stay around 25-40 lines, so the file does not grow with the age of the project. Put longer-term work in the appropriate active backlog file using `references/areas.md`.
 
 ## HISTORY.md (append-only, not read by default)
 
@@ -63,7 +62,7 @@ M-01 | 2026-07-06 | Users can sign in with Google or Apple (B-01, B-02)
 M-12 | 2026-10-27 | Billing page shipped
 ```
 
-## BACKLOG.md
+## BACKLOG.md (flat file or active area records)
 
 ```
 # Backlog
@@ -71,7 +70,7 @@ B-07 | P1 | billing | Retention cron for expired uploads | source: review of T-2
 B-08 | P2 | ui | Empty state on results page | source: code-reviewer NIT -> backlog/B-08.md
 ```
 
-`P0` blocks release, `P1` is next up and `P2` can wait. Put long descriptions in `backlog/B-<n>.md` using the exact ID from the line. Keep the action and priority in the index. Include context, steps to reproduce and acceptance criteria in the detail file when useful.
+`P0` blocks release, `P1` is next up and `P2` can wait. Put long descriptions in `backlog/B-<n>.md` using the exact ID from the line. Keep the action and priority in the active record. Include context, steps to reproduce and acceptance criteria in the detail file when useful.
 
 ## BACKLOG.archive.md
 
@@ -84,7 +83,7 @@ B-05 | P1 | mail | Retry failed reminders -> backlog/B-05.md [done 2026-12-20]
 B-06 | P2 | ui | Add a print view [dropped 2026-12-21]
 ```
 
-Move the original line here with a dated outcome when work is completed or dropped. Preserve the ID, source, link and detail file. Keep archived entries unchanged. Assign the next number above the highest B-ID in both indexes and any existing backlog detail files. Never fill gaps or reuse numbers, even with different zero padding. Reopened work gets a new ID with a reference to the old one.
+Move the original line here with a dated outcome when work is completed or dropped. Preserve the ID, source, link and detail file. Keep archived entries unchanged. Assign the next number above the highest B-ID across all active backlog files, the archive and any existing backlog detail files. Never fill gaps or reuse numbers, even with different zero padding. Reopened work gets a new ID with a reference to the old one.
 
 ## LESSONS.md (serious lessons only)
 

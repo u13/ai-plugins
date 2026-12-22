@@ -27,6 +27,7 @@ function guideRule(skill, path) {
 }
 
 const helper = '// Generated from common/ensure-readme.mjs by scripts/generate.mjs.\n' + readFileSync('common/ensure-readme.mjs', 'utf8')
+const lookup = readFileSync('common/memory-lookup.md', 'utf8')
 const plugins = readdirSync('plugins', { withFileTypes: true })
   .filter(entry => entry.isDirectory()).map(entry => entry.name).sort()
 for (const name of plugins) {
@@ -35,6 +36,9 @@ for (const name of plugins) {
     JSON.parse(readFileSync(dir + '/common/plugin.json', 'utf8'))
   // Each plugin can be installed alone, without the rest of the repository.
   if (Object.keys(skills).some(skill => noteWriters.has(skill))) emit(dir + '/common/ensure-readme.mjs', helper)
+  emit(dir + '/common/references/memory-lookup.md', '<!-- Generated from common/memory-lookup.md -->\n' + lookup)
+  if (name === 'project-memory')
+    emit(dir + '/common/activation.md', readFileSync(dir + '/common/prompt.md', 'utf8') + '\n' + lookup)
   const metadata = { name, version, description, author: owner, homepage: repository, repository, license: 'MIT', keywords }
   for (const [platform, root] of [['claude', '${CLAUDE_PLUGIN_ROOT}'], ['codex', '${PLUGIN_ROOT}']]) {
     const manifest = { ...metadata, skills: './' + platform + '/skills/' }

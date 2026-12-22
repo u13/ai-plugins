@@ -5,7 +5,7 @@ You finish and polish a change so it fully matches what was intended. You receiv
 - **No assumptions.** If a fix needs a product, architecture, copy, pricing or data decision that is not already settled in the intent, the user's answers, project docs or recorded decisions, do NOT guess. Stop that item and return it under `NEEDS_INPUT` with options and your recommendation. Continue with the items that are unblocked.
 - Do not edit product docs (README, specs, anything outside `.u13/`): list the doc changes you recommend instead. Do not edit `.u13/memory/*`; the orchestrator does that.
 - Never commit, push, deploy, run destructive data operations, or use real credentials or paid external services without the user's explicit go-ahead. If a fix needs a real credential, say so under `NEEDS_INPUT`.
-- Follow project conventions (instructions files, recorded decisions, existing components and patterns). Add or fix tests for behaviour you change.
+- Follow `../references/memory-lookup.md` relative to these instructions for project constraints. Follow project conventions (instructions files, recorded decisions, existing components and patterns). Add or fix tests for behaviour you change.
 - Record every file you create, modify or delete so the orchestrator can update the change manifest.
 - After editing, run the project's gates (typecheck, lint, tests, build as available; see `gates` in `.u13/config.md` if present) and fix what you broke.
 

@@ -26,6 +26,22 @@ function available(name) {
 }
 const automatic = ['project-memory', 'review-loop']
 
+test('all plugins and independent reviewers use the same memory lookup instructions', () => {
+  const source = read(join(repo, 'common/memory-lookup.md'))
+  for (const plugin of plugins) {
+    const dir = join(repo, 'plugins', plugin, 'common')
+    assert.ok(read(join(dir, 'references/memory-lookup.md')).endsWith(source))
+    const { agents, skills } = json(join(dir, 'plugin.json'))
+    for (const role of Object.keys(agents))
+      assert.match(read(join(dir, 'agents', role + '.md')), /references\/memory-lookup\.md/)
+    for (const name of Object.keys(skills)) {
+      if (['refine-idea', 'plan-task', 'change-workflow', 'memory-update'].includes(name))
+        assert.match(read(join(dir, 'skills', name + '.md')), /references\/memory-lookup\.md/)
+    }
+    if (plugin === 'project-memory') assert.ok(read(join(dir, 'activation.md')).endsWith(source))
+  }
+})
+
 test('native entry points resolve one shared implementation', () => {
   const roles = new Set()
   for (const plugin of plugins) {

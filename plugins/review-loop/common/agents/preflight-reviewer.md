@@ -8,7 +8,7 @@ A planned change: a plan file path, a prompt, an issue, or free text. If it is t
 
 ## Find project context (use what exists, skip what does not)
 1. Project instructions and `README`.
-2. Project memory if present: `.u13/memory/STATUS.md` and the active entries of `.u13/memory/DECISIONS.md`. Grep DECISIONS by area/keyword instead of reading it all. Do not open `DECISIONS.archive.md` unless an entry points there.
+2. Follow `../references/memory-lookup.md` relative to these instructions for project constraints.
 3. Any docs or specs the change touches (look in `docs/`, `spec/`, `adr/`, or what the instructions point to).
 4. The REAL code: search and read files, `git log`/`git status` if `.git` exists. Never trust docs or the plan about what exists; verify. Note any drift between docs and code.
 If none of 1-3 exists, review against the plan and the code alone and say so in one line.

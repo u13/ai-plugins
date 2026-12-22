@@ -3,7 +3,7 @@
 Turn a rough idea into a brief where nothing important is unclear, so planning and building can start with confidence. For a task that is already clear, skip this and use `plan-task` (or just do it). This skill produces no code.
 
 ## 0. Setup
-- Read `.u13/config.md` if it exists (`language`). Read project context if there is any: project instructions, README, `.u13/memory/STATUS.md`, active `DECISIONS.md` entries for the area.
+- Read `.u13/config.md` if it exists (`language`). Read project instructions and README if available. Follow `references/memory-lookup.md` for project constraints.
 - Resume the matching draft in `.u13/briefs/`. Also check the former `.u13/brief/` folder. If only the old folder has the draft, move just that file to `.u13/briefs/` on the next save, keeping its filename. If drafts conflict, ask which to continue and never overwrite another draft.
 - Talk to the user in their language. Write the brief in `language` from the config, or in the language the user writes in if it is not set, because the user has to read and confirm it.
 

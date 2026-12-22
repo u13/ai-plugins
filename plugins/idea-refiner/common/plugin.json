@@ -6,7 +6,7 @@
     "brief",
     "discovery"
   ],
-  "version": "0.5.0",
+  "version": "0.5.1",
   "skills": {
     "refine-idea": "Use when the user has a project, product, tool or feature-set idea that is not fully defined - \"I have an idea\", \"help me flesh this out\", \"let's refine this\", \"doprecyzujmy pomysł\". Interviews in rounds and analyses the idea until every important point is agreed, stress-tests the result with independent critics, then writes a brief that planning can start from. The idea comes from the user, so every point is decided by the user, and the AI only asks, analyses and proposes."
   },

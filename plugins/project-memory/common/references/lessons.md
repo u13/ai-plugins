@@ -1,6 +1,6 @@
 # Lessons: when to write one
 
-A lesson is an observed fact about how something behaves or fails in THIS project, so the same trap is not hit twice. A decision is a chosen direction and goes to `DECISIONS.md` instead. Lessons are rare on purpose: when in doubt, write nothing.
+A lesson is an observed fact about how something behaves or fails in THIS project, so the same trap is not hit twice. Record a chosen direction as a decision following `references/areas.md`. Lessons are rare on purpose: when in doubt, write nothing.
 
 ## The gate
 Write a lesson only if ALL four hold:
